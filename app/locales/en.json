@@ -75,6 +75,7 @@
   "menu.nextTab": "Next Tab",
   "menu.prevTab": "Previous Tab",
   "menu.front": "Bring All to Front",
+  "about.support": "Support the project",
   "about.title": "About wCLAUDE",
   "about.version": "Version {version} ({build})",
   "about.license": "MIT License. © 2026 Starbudweiser.",

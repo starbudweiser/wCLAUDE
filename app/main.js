@@ -851,6 +851,7 @@ function answerHandoff(id, status) {
   return true;
 }
 
+ipcMain.handle('about:support', () => shell.openExternal('https://github.com/sponsors/starbudweiser'));
 ipcMain.handle('about:info', () => {
   let build = '';
   try {
@@ -1052,7 +1053,7 @@ app.whenReady().then(async () => {
   }
   setupSession(session.defaultSession);
   buildMenu();
-  presence.init({ getWindow: () => (win && !win.isDestroyed() ? win : null), showWindow, buildMenu: trayMenu, tooltip: () => 'wCLAUDE' });
+  presence.init({ getWindow: () => (win && !win.isDestroyed() ? win : null), showWindow, buildMenu: trayMenu });
   presence.apply(config.get('iconMode'));
   presence.setBadge(watch.unreadCount() > 0);
   watch.start({ userAgent: CHROME_UA, notify: notifyWatch });

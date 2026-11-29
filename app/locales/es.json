@@ -75,6 +75,7 @@
   "menu.nextTab": "Pestaña siguiente",
   "menu.prevTab": "Pestaña anterior",
   "menu.front": "Traer todo al frente",
+  "about.support": "Apoyar el proyecto",
   "about.title": "Acerca de wCLAUDE",
   "about.version": "Versión {version} ({build})",
   "about.license": "Licencia MIT. © 2026 Starbudweiser.",

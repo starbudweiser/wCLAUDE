@@ -158,3 +158,12 @@ test('import de session : déchiffrement et cookies', () => {
   const host = bi.toElectronCookie({ ...row, host_key: 'accounts.google.com', name: '__Host-GAPS' }, 'v', now);
   assert.equal(host.domain, undefined);
 });
+
+test('menu de la barre : sous le curseur seulement quand la position de l\'icône est périmée', () => {
+  const { staleAnchor } = require(path.join(root, 'app', 'lib', 'trayanchor.js'));
+  const display = { bounds: { x: 0, y: 0 }, workArea: { x: 0, y: 30 } };
+  const icon = { x: 3405, y: 3, width: 36, height: 24 }; // relevé du 29/11/2026, icône affichée vers x = 2072
+  assert.equal(staleAnchor(icon, { x: 3420, y: 15 }, display), null);
+  assert.deepEqual(staleAnchor(icon, { x: 2072, y: 15 }, display), { x: 2054, y: 30 });
+  assert.equal(staleAnchor(icon, { x: 2072, y: 400 }, display), null);
+});

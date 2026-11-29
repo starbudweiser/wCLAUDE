@@ -6,5 +6,7 @@ $('toolkit').textContent = t('about.toolkit');
 $('license').textContent = t('about.license');
 $('disclaimer').textContent = t('about.disclaimer');
 $('origin').textContent = t('about.origin');
+$('support').textContent = '♥ ' + t('about.support');
+$('support').addEventListener('click', () => invoke('about:support'));
 brand();
 fit();

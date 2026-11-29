@@ -75,6 +75,7 @@
   "menu.nextTab": "Onglet suivant",
   "menu.prevTab": "Onglet précédent",
   "menu.front": "Tout ramener au premier plan",
+  "about.support": "Soutenir le projet",
   "about.title": "À propos de wCLAUDE",
   "about.version": "Version {version} ({build})",
   "about.license": "Licence MIT. © 2026 Starbudweiser.",
