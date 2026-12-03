@@ -36,6 +36,13 @@ html, body { height: 100%; overflow: hidden; user-select: none; }
 #newtab { -webkit-app-region: no-drag; align-self: center; width: 28px; height: 28px; }
 #spacer { flex: 1; }
 
+/* Nom de l'appli, à droite de la rangée des onglets (le « w » en argile). */
+#appname {
+  flex: none; align-self: center; margin-left: var(--space-2);
+  font: 600 13px/18px var(--font-sans); letter-spacing: 0.02em; color: var(--text-strong);
+}
+#appname .w { color: #d97757; }
+
 /* Bulles (règle Socle : fond plein de la couleur du type, texte foncé, icône dans un carré). */
 .bubble {
   -webkit-app-region: no-drag;
