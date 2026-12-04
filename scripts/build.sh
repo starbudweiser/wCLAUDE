@@ -3,7 +3,7 @@
 # NO_INSTALL=1 : s'arrête après la signature (dist/…/wCLAUDE.app).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TOOLS="/Volumes/SKYRIM/TOOLS/MAC/_tools"
+TOOLS="/Volumes/OWC 6To/TAF/DEV/_TOOLS"
 DEST="$HOME/Applications/Applications Personnelles"
 cd "$ROOT"
 

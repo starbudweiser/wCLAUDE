@@ -1,4 +1,4 @@
-// Mise à jour automatique depuis les releases GitHub (modèle : _tools/shared/updater.py et Updater.swift).
+// Mise à jour automatique depuis les releases GitHub (modèle : DEV/_TOOLS/shared/updater.py et Updater.swift).
 // Recherche quotidienne, notes de chaque version plus récente, téléchargement, contrôles (SHA-256, identifiant,
 // version, signature, Team ID Developer ID), remplacement puis relance. Jamais pendant qu'un agent agit.
 const { app } = require('electron');

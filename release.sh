@@ -1,5 +1,5 @@
 #!/bin/bash
-# Publie wCLAUDE sur GitHub : build, notarisation (_tools/notarize_app.sh), zip + .sha256, release avec notes.
+# Publie wCLAUDE sur GitHub : build, notarisation (DEV/_TOOLS/notarize_app.sh), zip + .sha256, release avec notes.
 # Notes : changelogs/<version>.md, une section par langue (<!-- notes:fr --> …), lues par la mise à jour de l'appli.
 # DRY=1 : montre les étapes sans notariser ni publier.
 set -euo pipefail
@@ -19,7 +19,7 @@ git fetch -q origin main
 NO_INSTALL=1 scripts/build.sh
 APP="$ROOT/dist/wCLAUDE-darwin-arm64/wCLAUDE.app"
 ZIP="$ROOT/dist/wCLAUDE-$V-macOS-arm64.zip"
-run env DIST="$ROOT/dist/notarized" /Volumes/SKYRIM/TOOLS/MAC/_tools/notarize_app.sh "$APP"
+run env DIST="$ROOT/dist/notarized" "/Volumes/OWC 6To/TAF/DEV/_TOOLS/notarize_app.sh" "$APP"
 run mv "$ROOT/dist/notarized/wCLAUDE.zip" "$ZIP"
 if [ "${DRY:-0}" != 1 ]; then (cd "$ROOT/dist" && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256"); fi
 run gh release create "v$V" "$ZIP" "$ZIP.sha256" --repo "$REPO" --title "wCLAUDE $V" --notes-file "$NOTES"
