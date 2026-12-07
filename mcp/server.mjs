@@ -5,7 +5,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -84,6 +83,8 @@ async function ensure() {
   await ensureApp();
   await api('POST', '/tabs/ensure');
   if (browser && browser.isConnected()) return;
+  // Playwright is loaded on first use only: a session that never browses keeps a light server.
+  const { chromium } = await import('playwright-core');
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${control.cdpPort}`, { timeout: 15000 });
   browser.on('disconnected', () => { browser = null; });
   // Playwright redirects downloads to its own temporary folder (random names, deleted on disconnect):
@@ -151,9 +152,21 @@ async function activity(action, tabId) {
 async function resolve(tabArg, action) {
   await ensure();
   const st = await api('GET', '/state');
-  const tab = tabArg != null ? st.tabs.find((x) => x.id === Number(tabArg)) : st.tabs.find((x) => x.active) || st.tabs[0];
+  let tab = tabArg != null ? st.tabs.find((x) => x.id === Number(tabArg)) : st.tabs.find((x) => x.active) || st.tabs[0];
   if (!tab) throw new Error(`There is no tab #${tabArg}. Use browser_tabs with action "list".`);
   await activity(action, tab.id);
+  // A sleeping tab (restored or idle) loads its page first; it then has its own target id.
+  if (tab.sleeping) {
+    const neverLoaded = !tab.targetId;
+    tab = (await api('POST', '/tabs/wake', { id: tab.id }).catch(() => ({}))).tab || tab;
+    // A tab restored asleep had no page when Playwright connected: Playwright only sees it after reconnecting.
+    if (neverLoaded && browser) {
+      const old = browser;
+      browser = null;
+      await old.close().catch(() => {}); // over CDP this only disconnects: wCLAUDE's tabs stay open
+      await ensure();
+    }
+  }
   const page = await pageByTab(tab);
   return { tab, page };
 }
@@ -333,7 +346,7 @@ tool('browser_tabs', 'List, open, select or close wCLAUDE tabs.', {
   if (action === 'select') { await api('POST', '/tabs/select', { id: tab }); }
   if (action === 'close') { await api('POST', '/tabs/close', { id: tab }); }
   const st = await api('GET', '/state');
-  const lines = st.tabs.map((t) => `#${t.id}${t.active ? ' [active]' : ''}${t.mobile ? ' [iPhone]' : ''} ${t.title || '(new tab)'} — ${t.url || 'about:blank'}`);
+  const lines = st.tabs.map((t) => `#${t.id}${t.active ? ' [active]' : ''}${t.mobile ? ' [iPhone]' : ''}${t.sleeping ? ' [asleep: loads when used]' : ''} ${t.title || '(new tab)'} — ${t.url || 'about:blank'}`);
   return `${lines.join('\n')}\nDownloads folder: ${st.downloadsDir}\nSites in iPhone mode: ${st.mobileSites.join(', ') || 'none'}`;
 }, { readOnlyHint: false });
 

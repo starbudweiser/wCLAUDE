@@ -25,6 +25,11 @@ const isNewTab = (url) => String(url || '').startsWith(NEWTAB_BASE);
 const WATCH_URL = pathToFileURL(path.join(UI, 'watch.html')).href;
 const WATCH_ADDRESS = 'wclaude://veille';
 const isWatch = (url) => String(url || '').split(/[?#]/)[0] === WATCH_URL;
+// Onglets en sommeil : un onglet rouvert au démarrage ou inutilisé depuis SLEEP_AFTER ne garde pas sa page en
+// mémoire (page locale vide à la place). Il la recharge quand on l'affiche ou quand un agent s'en sert.
+const SLEEP_BASE = pathToFileURL(path.join(UI, 'sleep.html')).href;
+const isSleepPage = (url) => String(url || '').startsWith(SLEEP_BASE);
+const SLEEP_AFTER = Number(process.env.WCLAUDE_SLEEP_AFTER_MS) || 30 * 60 * 1000; // variable : essais seulement
 const isWatchAddress = (text) => /^wclaude:\/\/(veille|watch)\/?$/i.test(String(text || '').trim());
 const identity = require('./lib/identity');
 const DESKTOP = identity.desktopIdentity({
@@ -79,7 +84,7 @@ const tabById = (id) => tabs.find((x) => x.id === Number(id));
 const tabByWc = (wc) => tabs.find((x) => x.wc === wc || x.wc.id === (wc && wc.id));
 const activeTab = () => tabById(activeId);
 // Adresse d'un onglet, vide s'il a été détruit (fermeture, plantage du rendu).
-const urlOf = (tab) => (tab && !tab.wc.isDestroyed() ? tab.wc.getURL() : '');
+const urlOf = (tab) => (!tab ? '' : tab.sleeping ? tab.realUrl : !tab.wc.isDestroyed() ? tab.wc.getURL() : '');
 const webTabs = () => tabs.filter((x) => !x.internal);
 const isBusy = () => watch.snapshot().running || Date.now() - agent.at < 120000 || downloads.some((d) => d.state === 'progressing') || (handoff && handoff.status === 'waiting') || youtube.uploading();
 
@@ -96,8 +101,9 @@ function publicTab(tab) {
     loading: tab.loading,
     mobile: tab.mobile,
     active: tab.id === activeId,
-    canBack: !tab.wc.isDestroyed() && tab.wc.navigationHistory.canGoBack(),
-    canForward: !tab.wc.isDestroyed() && tab.wc.navigationHistory.canGoForward(),
+    sleeping: !!tab.sleeping,
+    canBack: !tab.sleeping && !tab.wc.isDestroyed() && tab.wc.navigationHistory.canGoBack(),
+    canForward: !tab.sleeping && !tab.wc.isDestroyed() && tab.wc.navigationHistory.canGoForward(),
   };
 }
 
@@ -236,27 +242,29 @@ async function attachDebugger(tab) {
   } catch { /* outils de développement déjà ouverts sur cet onglet */ }
 }
 
-function createTab(url, { activate = true, webContents = null, internal = '' } = {}) {
+function createTab(url, { activate = true, webContents = null, internal = '', sleep = false, title = '' } = {}) {
   ensureWindow();
   const prefs = { sandbox: true, contextIsolation: true, backgroundThrottling: false, spellcheck: true };
   // Page interne Veille : préchargement dédié (canaux watch:*), qui ne s'active que sur cette page.
   if (internal === 'watch') Object.assign(prefs, { preload: path.join(UI, 'watch-preload.js'), spellcheck: false });
   const view = webContents ? new WebContentsView({ webContents }) : new WebContentsView({ webPreferences: prefs });
-  const tab = { id: nextTabId++, view, wc: view.webContents, mobile: false, title: '', favicon: '', loading: false, targetId: null, internal };
+  const tab = { id: nextTabId++, view, wc: view.webContents, mobile: false, title: '', favicon: '', loading: false, targetId: null, internal, sleeping: false, realUrl: '', lastUsed: Date.now() };
   // L'onglet Veille est épinglé : toujours le premier, jamais fermé.
   if (internal === 'watch') tabs.unshift(tab);
   else tabs.push(tab);
   win.contentView.addChildView(view);
   const wc = tab.wc;
 
-  wc.on('page-title-updated', (_e, title) => { tab.title = title; pushState(); });
-  wc.on('page-favicon-updated', (_e, icons) => { tab.favicon = icons[0] || ''; pushState(); });
-  wc.on('did-start-loading', () => { tab.loading = true; pushState(); });
+  // Pendant le sommeil, la page locale de remplacement ne change ni le titre, ni l'icône, ni la version iPhone.
+  wc.on('page-title-updated', (_e, title) => { if (tab.sleeping) return; tab.title = title; pushState(); });
+  wc.on('page-favicon-updated', (_e, icons) => { if (tab.sleeping) return; tab.favicon = icons[0] || ''; pushState(); });
+  wc.on('did-start-loading', () => { if (tab.sleeping) return; tab.loading = true; pushState(); });
   wc.on('did-stop-loading', () => { tab.loading = false; pushState(); });
-  wc.on('did-navigate', () => { tab.favicon = ''; pushState(); });
+  wc.on('did-navigate', () => { if (tab.sleeping) return; tab.favicon = ''; pushState(); });
   wc.on('did-navigate-in-page', () => pushState());
+  wc.on('before-input-event', () => { tab.lastUsed = Date.now(); });
   wc.on('did-start-navigation', (details) => {
-    if (!details.isMainFrame || details.isSameDocument) return;
+    if (!details.isMainFrame || details.isSameDocument || tab.sleeping) return;
     const want = config.isMobileUrl(details.url);
     if (want !== tab.mobile) setMobile(tab, want);
   });
@@ -279,8 +287,14 @@ function createTab(url, { activate = true, webContents = null, internal = '' } =
     };
   });
 
-  tab.ready = attachDebugger(tab).then(() => applyEmulation(tab));
-  if (url !== null) wc.loadURL(url || NEWTAB).catch(() => {});
+  // Un onglet endormi n'a pas encore de page : on ne s'y attache qu'à son réveil (sinon Page.enable attend sans fin).
+  tab.ready = sleep && url ? Promise.resolve() : attachDebugger(tab).then(() => applyEmulation(tab));
+  if (sleep && url) {
+    // Rien n'est chargé : la page viendra quand on affichera l'onglet ou quand un agent s'en servira.
+    tab.sleeping = true;
+    tab.realUrl = url;
+    tab.title = title || config.hostOf(url) || url;
+  } else if (url !== null) wc.loadURL(url || NEWTAB).catch(() => {});
   if (activate) selectTab(tab.id);
   else layout();
   pushState();
@@ -291,8 +305,67 @@ function selectTab(id) {
   const tab = tabById(id);
   if (!tab) return;
   activeId = tab.id;
+  tab.lastUsed = Date.now();
+  if (tab.sleeping && win && !win.isDestroyed() && win.isVisible()) wakeTab(tab);
   layout();
   pushState();
+}
+
+/** Endort un onglet : sa page quitte la mémoire, son adresse, son titre et son historique restent. */
+function sleepTab(tab) {
+  if (!tab || tab.sleeping || tab.internal || tab.wc.isDestroyed()) return;
+  const url = tab.wc.getURL();
+  if (!/^https?:/i.test(url)) return;
+  tab.sleeping = true;
+  tab.realUrl = url;
+  tab.loading = false;
+  tab.wc.loadURL(SLEEP_BASE).catch(() => {});
+  pushState();
+}
+
+/** Réveille un onglet endormi ; la promesse se résout quand sa page a fini de charger (15 s au plus). */
+function wakeTab(tab) {
+  if (!tab || !tab.sleeping || tab.wc.isDestroyed()) return Promise.resolve();
+  const wc = tab.wc;
+  const h = wc.navigationHistory;
+  tab.sleeping = false;
+  tab.lastUsed = Date.now();
+  const loaded = new Promise((resolve) => {
+    const end = () => { clearTimeout(timer); wc.off('did-stop-loading', end); resolve(); };
+    const timer = setTimeout(end, 15000);
+    wc.on('did-stop-loading', end);
+  });
+  if (isSleepPage(wc.getURL()) && h.canGoBack()) {
+    // Retour à la page d'avant le sommeil, puis la page de remplacement sort de l'historique.
+    const sleepIndex = h.getActiveIndex();
+    wc.once('did-navigate', () => { try { h.removeEntryAtIndex(sleepIndex); } catch { /* entrée déjà partie */ } pushState(); });
+    h.goBack();
+  } else {
+    wc.loadURL(tab.realUrl).catch(() => {});
+    if (!tab.targetId) {
+      // Premier réveil d'un onglet rouvert endormi : attache maintenant que la page existe, puis version iPhone si besoin.
+      tab.ready = attachDebugger(tab).then(() => applyEmulation(tab)).then(() => {
+        if (tab.mobile && !tab.wc.isDestroyed()) tab.wc.reload(); // version iPhone appliquée après le début du chargement
+      });
+    }
+  }
+  pushState();
+  return Promise.all([loaded, tab.ready]).then(() => {});
+}
+
+/** Toutes les 5 minutes : endort les onglets inutilisés depuis SLEEP_AFTER (jamais l'onglet affiché ni un onglet occupé). */
+function sleepIdleTabs() {
+  const now = Date.now();
+  const visible = win && !win.isDestroyed() && win.isVisible() && !win.isMinimized();
+  for (const tab of tabs) {
+    if (tab.sleeping || tab.internal || tab.wc.isDestroyed()) continue;
+    if (visible && tab.id === activeId) { tab.lastUsed = now; continue; }
+    if (now - tab.lastUsed < SLEEP_AFTER || tab.loading || tab.wc.isCurrentlyAudible()) continue;
+    if (agent.tabId === tab.id && now - agent.at < SLEEP_AFTER) continue;
+    if (handoff && handoff.status === 'waiting' && handoff.tabId === tab.id) continue;
+    if (downloads.some((d) => d.state === 'progressing')) continue;
+    sleepTab(tab);
+  }
 }
 
 function closeTab(id) {
@@ -369,6 +442,8 @@ function ensureWindow({ quiet = false } = {}) {
   const hidden = quiet || (BACKGROUND && !shownOnce);
   win.once('ready-to-show', () => { if (!hidden) win.show(); });
   win.once('show', () => { shownOnce = true; });
+  win.on('show', () => { const tab = activeTab(); if (tab) { tab.lastUsed = Date.now(); wakeTab(tab); } });
+  win.on('restore', () => { const tab = activeTab(); if (tab) wakeTab(tab); });
   let sizeTimer;
   win.on('resize', () => {
     layout();
@@ -390,14 +465,15 @@ function ensureWindow({ quiet = false } = {}) {
 }
 
 function saveTabs() {
-  const urls = tabs.map((x) => urlOf(x)).filter((u) => u && !isNewTab(u) && /^https?:/.test(u));
-  config.set('lastTabs', urls);
+  const saved = tabs.map((x) => ({ url: urlOf(x), title: x.title || '' })).filter((x) => x.url && !isNewTab(x.url) && /^https?:/.test(x.url));
+  config.set('lastTabs', saved);
 }
 
+/** Onglets de la dernière session, rouverts endormis : aucune page n'est chargée avant d'être affichée ou utilisée. */
 function openStartTabs() {
-  if (!tabs.some((x) => x.internal === 'watch')) createTab(WATCH_URL, { internal: 'watch', activate: false });
-  const urls = config.get('lastTabs') || [];
-  if (urls.length) urls.forEach((u, i) => createTab(u, { activate: i === 0 }));
+  if (!tabs.some((x) => x.internal === 'watch')) createTab(WATCH_URL, { internal: 'watch', activate: false, sleep: true });
+  const saved = (config.get('lastTabs') || []).map((x) => (typeof x === 'string' ? { url: x, title: '' } : x)).filter((x) => x && x.url);
+  if (saved.length) saved.forEach((x, i) => createTab(x.url, { activate: i === 0, sleep: true, title: x.title }));
   else createTab('');
 }
 
@@ -976,6 +1052,14 @@ const routes = {
     return { tab: await waitTarget(tab) };
   },
   'POST /tabs/select': (b) => { selectTab(b.id); return { ok: !!tabById(b.id) }; },
+  // Avant d'agir sur un onglet, l'agent le réveille et attend que sa page soit chargée.
+  'POST /tabs/wake': async (b) => {
+    const tab = tabById(b.id) || activeTab();
+    if (!tab) return { ok: false };
+    tab.lastUsed = Date.now();
+    await wakeTab(tab);
+    return { ok: true, tab: publicTab(tab) };
+  },
   'POST /tabs/close': (b) => { const ok = !!tabById(b.id); closeTab(b.id); return { ok }; },
   'POST /mobile': async (b) => {
     const tab = tabById(b.id) || activeTab();
@@ -1059,6 +1143,7 @@ app.whenReady().then(async () => {
   watch.start({ userAgent: CHROME_UA, notify: notifyWatch });
   ensureWindow();
   openStartTabs();
+  setInterval(sleepIdleTabs, Math.min(5 * 60 * 1000, SLEEP_AFTER / 2));
   if (AGENT_CONTROL) {
     await control.start(routes, { cdpPort: CDP_PORT, version: app.getVersion(), app: app.isPackaged ? path.resolve(process.execPath, '..', '..', '..') : null });
   }
