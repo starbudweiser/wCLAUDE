@@ -43,3 +43,28 @@ test('échéance : demandé, premier, hebdomadaire', () => {
   assert.equal(core.due({ last: now - 2 * 864e5, unread: 5, now }), '');
   assert.equal(core.due({ last: 0, unread: 0 }), '');
 });
+
+test('mise à jour d\'un rapport : les réponses suivent la décision', () => {
+  const old = core.normalize({ summary: 's', decisions: [{ id: 'a', title: 'Passer mORTEX', family: 'skyrim' }, { id: 'b', title: 'Retester mDLSS', family: 'skyrim' }] });
+  old.decisions[0].answer = 'yes';
+  old.decisions[1].answer = 'later';
+  const next = core.normalize({ summary: 's2', decisions: [{ title: 'Retester mDLSS', family: 'skyrim' }, { id: 'a', title: 'Passer mORTEX à Vortex 2.12', family: 'skyrim' }, { title: 'Nouveau', family: 'toolkit' }] });
+  core.carryAnswers(old, next);
+  assert.equal(next.decisions[0].id, 'b');
+  assert.equal(next.decisions[0].answer, 'later');
+  assert.equal(next.decisions[1].answer, 'yes');
+  assert.equal(next.decisions[2].answer, null);
+  assert.equal(new Set(next.decisions.map((d) => d.id)).size, 3);
+});
+
+test('mise à jour sans identifiants : pas de réponse sur la mauvaise décision', () => {
+  const old = core.normalize({ summary: 's', decisions: [{ title: 'Un', family: 'skyrim' }, { title: 'Deux', family: 'skyrim' }] });
+  old.decisions[0].answer = 'no';
+  const next = core.normalize({ summary: 's', decisions: [{ title: 'Nouveau', family: 'toolkit' }, { title: 'Un', family: 'skyrim' }] });
+  const fresh = core.carryAnswers(old, next);
+  assert.equal(fresh, 1);
+  assert.equal(next.decisions[0].answer, null);
+  assert.equal(next.decisions[1].answer, 'no');
+  assert.notEqual(next.decisions[0].id, old.decisions[0].id);
+  assert.equal(new Set(next.decisions.map((d) => d.id)).size, 2);
+});

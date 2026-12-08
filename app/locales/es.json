@@ -204,6 +204,7 @@
   "rep.title": "Informe del {date}",
   "rep.meta": "{date} · redactado por {agent} · {count} novedades leídas",
   "rep.metaNoAgent": "{date} · {count} novedades leídas",
+  "rep.updated": "actualizado a las {time}",
   "rep.decide": "Por decidir",
   "rep.infos": "Conviene saber",
   "rep.quiet": "{count} temas más leídos, nada que hacer",

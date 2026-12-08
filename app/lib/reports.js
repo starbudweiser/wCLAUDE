@@ -30,9 +30,19 @@ function changed() {
 const byId = (id) => load().reports.find((r) => r.id === String(id));
 const latest = () => load().reports[0] || null;
 
-function save(input, { agent } = {}) {
+/** Enregistre un rapport ; replaces = id d'un rapport à mettre à jour (mêmes place et id, réponses gardées). */
+function save(input, { agent, replaces } = {}) {
   const r = core.normalize(input);
   if (!r.agent) r.agent = agent || '';
+  const old = replaces ? byId(replaces) : null;
+  if (replaces && !old) throw new Error('no_report');
+  if (old) {
+    const fresh = core.carryAnswers(old, r);
+    Object.assign(old, r, { updatedAt: Date.now(), submittedAt: fresh ? 0 : old.submittedAt }); // décision nouvelle : réponses à renvoyer
+    data.requestedAt = 0;
+    changed();
+    return old;
+  }
   const rep = { id: crypto.randomBytes(5).toString('hex'), createdAt: Date.now(), submittedAt: 0, ...r };
   load().reports.unshift(rep);
   data.reports = data.reports.slice(0, KEEP);

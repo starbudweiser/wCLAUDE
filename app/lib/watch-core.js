@@ -200,7 +200,7 @@ function articleList(links, pageUrl, { min = 3, max = 40 } = {}) {
     const g = groups.get(key);
     // carte d'article : « Dec 8, 2026 • 11 min read / Titre / Chapeau » → titre + chapeau (résumé)
     const meta = /^\W*([a-zéû]{3,9}\.? \d{1,2},? \d{4}|\d{1,2} [a-zéû]{3,9}\.? \d{4}|\d+\s*(min|minutes?)\b)/i;
-    const lines = String(text || '').split(/\n+/).map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l && /\p{L}{3}/u.test(l) && !meta.test(l));
+    const lines = String(text || '').split(/\n+/).map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l && /\p{L}{3}/u.test(l) && !meta.test(l) && !(l.length < 30 && l === l.toUpperCase())); // « VISION IA » : signature, pas texte
     const title = (lines[0] || '').slice(0, 200);
     const summary = lines.slice(1).join(' ').slice(0, 400);
     const cur = g.get(url);

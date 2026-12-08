@@ -1045,12 +1045,13 @@ tool('watch_report_save', 'Save the watch report you wrote; wCLAUDE shows it in 
   quiet: z.array(z.string()).max(30).default([]).describe('Items read that need no action, one short line each.'),
   items_read: z.number().int().optional(),
   watch_item_ids: z.array(z.number().int()).optional().describe('Watch item ids covered by the report; they are marked read.'),
+  replaces: z.string().optional().describe('Id of an existing report to update instead of adding a new one (same place in the list; the user\'s answers are kept for decisions with the same id or title). Send the whole updated report.'),
 }, async (a) => {
-  const { watch_item_ids: ids, ...report } = a;
-  const rep = await wapi('POST', '/watch/reports/save', { report, agent: agentName });
+  const { watch_item_ids: ids, replaces, ...report } = a;
+  const rep = await wapi('POST', '/watch/reports/save', { report, agent: agentName, replaces });
   let marked = 0;
   if (ids && ids.length) marked = (await wapi('POST', '/watch/read', { ids })).marked;
-  return `Report saved (${rep.id}): ${rep.decisions.length} decision${rep.decisions.length === 1 ? '' : 's'}, ${rep.infos.length} info, ${rep.quiet.length} quiet. ${marked} watch item${marked === 1 ? '' : 's'} marked read. The user sees it in wCLAUDE › Watch › Reports; read their answers later with watch_report_answers.`;
+  return `Report ${replaces ? 'updated' : 'saved'} (${rep.id}): ${rep.decisions.length} decision${rep.decisions.length === 1 ? '' : 's'}, ${rep.infos.length} info, ${rep.quiet.length} quiet. ${marked} watch item${marked === 1 ? '' : 's'} marked read. The user sees it in wCLAUDE › Watch › Reports; read their answers later with watch_report_answers.`;
 });
 
 tool('watch_report_answers', 'The user\'s answers to watch reports: decisions accepted (to apply), postponed or refused, and what was already applied. After doing an accepted decision, report it with "applied" so it is not done twice.', {

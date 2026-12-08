@@ -204,6 +204,7 @@
   "rep.title": "Rapport du {date}",
   "rep.meta": "{date} · rédigé par {agent} · {count} nouveautés lues",
   "rep.metaNoAgent": "{date} · {count} nouveautés lues",
+  "rep.updated": "mis à jour à {time}",
   "rep.decide": "À décider",
   "rep.infos": "Bon à savoir",
   "rep.quiet": "{count} autres sujets lus, rien à faire",

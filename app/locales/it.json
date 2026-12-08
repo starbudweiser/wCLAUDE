@@ -204,6 +204,7 @@
   "rep.title": "Report del {date}",
   "rep.meta": "{date} · scritto da {agent} · {count} novità lette",
   "rep.metaNoAgent": "{date} · {count} novità lette",
+  "rep.updated": "aggiornato alle {time}",
   "rep.decide": "Da decidere",
   "rep.infos": "Da sapere",
   "rep.quiet": "{count} altri argomenti letti, niente da fare",

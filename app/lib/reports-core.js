@@ -20,6 +20,7 @@ function topic(v, i, kind) {
   const family = FAMILIES.includes(v.family) ? v.family : 'other';
   const out = {
     id: str(v.id, 40) || `${kind === 'decisions' ? 'd' : 'i'}${i + 1}`,
+    auto: !str(v.id, 40), // id donné par wCLAUDE, pas par l'agent
     title,
     family,
     label: str(v.label, LIMITS.label),
@@ -69,4 +70,28 @@ function due({ last, unread, requested, now = Date.now() }) {
   return now - last >= 7 * 24 * 3600 * 1000 ? 'weekly' : '';
 }
 
-module.exports = { FAMILIES, ANSWERS, LIMITS, normalize, answered, waiting, due };
+/** Mise à jour d'un rapport : chaque décision reprend la réponse (et le « fait ») de l'ancienne de même id ou de même titre. */
+// Rend le nombre de décisions nouvelles (sans équivalent dans l'ancien rapport).
+function carryAnswers(old, next) {
+  const used = new Set();
+  let fresh = 0;
+  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  for (const d of next.decisions) {
+    const free = old.decisions.filter((x) => !used.has(x));
+    // le titre d'abord ; l'id seulement s'il vient de l'agent (sinon d1, d2… désigneraient d'autres décisions)
+    const o = free.find((x) => same(x.title, d.title)) || (!d.auto && free.find((x) => x.id === d.id));
+    if (o) { used.add(o); Object.assign(d, { id: o.id, answer: o.answer, applied: o.applied, matched: true }); } else fresh++;
+  }
+  // une décision nouvelle ne doit reprendre l'id d'aucune ancienne décision, ni celui d'une autre
+  const taken = new Set([...old.decisions.map((o) => o.id), ...next.decisions.filter((d) => d.matched).map((d) => d.id)]);
+  let n = 1;
+  for (const d of next.decisions) {
+    if (d.matched) continue;
+    while (taken.has(d.id)) d.id = `n${n++}`;
+    taken.add(d.id);
+  }
+  for (const d of next.decisions) delete d.matched;
+  return fresh;
+}
+
+module.exports = { carryAnswers, FAMILIES, ANSWERS, LIMITS, normalize, answered, waiting, due };

@@ -1120,7 +1120,7 @@ const routes = {
   'POST /watch/check': (b) => watch.checkNow(b.id, { wait: b.wait !== false }),
   'POST /watch/read': (b) => ({ marked: watch.markRead(b.ids) }),
   'GET /watch/reports': () => ({ ...reports.snapshot(), due: reports.due(watch.unreadCount()), lang: i18n.lang }),
-  'POST /watch/reports/save': (b) => reports.save(b.report || {}, { agent: b.agent }),
+  'POST /watch/reports/save': (b) => reports.save(b.report || {}, { agent: b.agent, replaces: b.replaces }),
   'POST /watch/reports/applied': (b) => ({ marked: reports.markApplied(b.id, b.applied) }),
   'POST /activity': (b) => {
     const key = 'act.' + String(b.action || '');

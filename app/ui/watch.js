@@ -190,7 +190,8 @@ function renderReport() {
     showQuiet = false;
   }
   const meta = r.agent ? t('rep.meta', { date: fmtLong(r.createdAt), agent: r.agent, count: r.itemsRead }) : t('rep.metaNoAgent', { date: fmtLong(r.createdAt), count: r.itemsRead });
-  let html = `<header class="hero"><p class="when">${esc(meta)}</p><h1>${esc(reportTitle(r))}</h1><p>${esc(r.summary)}</p></header>`;
+  const upd = r.updatedAt ? ` · ${t('rep.updated', { time: fmtTime(r.updatedAt) })}` : '';
+  let html = `<header class="hero"><p class="when">${esc(meta + upd)}</p><h1>${esc(reportTitle(r))}</h1><p>${esc(r.summary)}</p></header>`;
   if (r.decisions.length) {
     html += `<div class="sh"><h2>${esc(t('rep.decide'))}</h2><span>${r.decisions.length}</span></div><div class="tlist">`;
     html += r.decisions.map((d) => topicHtml(d, 'd')).join('') + '</div>';
