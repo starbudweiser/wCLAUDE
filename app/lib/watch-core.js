@@ -29,7 +29,14 @@ const NOISE = [
   // publicités
   /^(sponsoris[ée]e?|sponsored|promoted|publicité|publicidad|pubblicità|annonce|advertisement|ad|promu)$/i,
 ];
-const isNoise = (line) => line.length < 3 || !/\p{L}/u.test(line) || NOISE.some((r) => r.test(line));
+// Dates et âges seuls (« il y a 13 j », « Updated Aug 5 », « 3 days ago ») : jamais une alerte, même dans une zone choisie.
+const MONTH = '(jan|feb|fév|fev|mar|apr|avr|may|mai|jun|juin|jul|juil|aug|août|aou|sep|oct|nov|dec|déc|ene|abr|ago|dic|gen|giu|lug|set|ott)[a-zéû]*\\.?';
+const ALWAYS_NOISE = [
+  /^(il y a|hace|fa)\s+\d+\s*\p{L}*\.?$/iu,
+  /^(edited\s+|modifié\s+)?\d+\s*(s|sec|min|mins|h|hr|hrs|j|d|mo|y|days?|hours?|minutes?|months?|years?|jours?|heures?|mois|ans?)\.?\s*(ago)?$/iu,
+  new RegExp(`^((updated|mis à jour|actualizado|aggiornato|published|publié)\\s+(on\\s+|le\\s+)?)?(${MONTH}\\s+\\d{1,2}(,?\\s+\\d{4})?|\\d{1,2}\\s+${MONTH}(\\s+\\d{4})?)$`, 'iu'),
+];
+const isNoise = (line) => line.length < 3 || !/\p{L}/u.test(line) || NOISE.some((r) => r.test(line)) || ALWAYS_NOISE.some((r) => r.test(line));
 
 /** Lignes présentes dans le nouveau texte et absentes (ou moins nombreuses) dans l'ancien, dans l'ordre. */
 function addedLines(oldText, newText, { keepNoise = false } = {}) {
@@ -39,7 +46,7 @@ function addedLines(oldText, newText, { keepNoise = false } = {}) {
   for (const l of String(newText || '').split('\n')) {
     const n = count.get(l) || 0;
     if (n > 0) count.set(l, n - 1);
-    else if (l && (keepNoise || !isNoise(l))) added.push(l);
+    else if (l && (keepNoise ? !ALWAYS_NOISE.some((r) => r.test(l)) : !isNoise(l))) added.push(l);
   }
   return added;
 }

@@ -183,3 +183,11 @@ test('veille : liste d\'articles d\'une page sans flux', () => {
   assert.equal(a[0].id, 'https://exemple.beehiiv.com/p/premier-article-du-jour');
   assert.deepEqual(core.articleList(links.slice(0, 2), base), []);
 });
+
+test('veille : âges et dates seules ne déclenchent jamais d\'alerte, même dans une zone choisie', () => {
+  const core = require('../app/lib/watch-core.js');
+  const old = 'Un commentaire\nil y a 12 j';
+  assert.deepEqual(core.addedLines(old, 'Un commentaire\nil y a 13 j', { keepNoise: true }), []);
+  assert.deepEqual(core.addedLines('Updated Aug 4', 'Updated Aug 5'), []);
+  assert.deepEqual(core.addedLines(old, 'Un commentaire\nNouveau commentaire\nil y a 13 j', { keepNoise: true }), ['Nouveau commentaire']);
+});
