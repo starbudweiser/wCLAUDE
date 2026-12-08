@@ -435,7 +435,7 @@ function ensureWindow({ quiet = false } = {}) {
     title: 'wCLAUDE',
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 14, y: 13 },
-    backgroundColor: '#1e1e1e',
+    backgroundColor: '#131316',
     webPreferences: { preload: path.join(UI, 'preload.js'), sandbox: true, contextIsolation: true },
   });
   win.loadFile(path.join(UI, 'toolbar.html'));
@@ -593,7 +593,7 @@ function openPanel(name, width, query = {}) {
   const p = new BrowserWindow({
     width, height: 200, show: false, resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
     title: t(titles[name]),
-    backgroundColor: '#1e1e1e',
+    backgroundColor: '#131316',
     webPreferences: { preload: path.join(UI, 'preload.js'), sandbox: true, contextIsolation: true },
   });
   p.__width = width;
@@ -980,8 +980,8 @@ ipcMain.handle('update:install', async () => {
 });
 // ---------- YouTube (API officielle) ----------
 const ytPage = (ok) => `<!doctype html><html lang="${i18n.lang}"><head><meta charset="utf-8"><title>wCLAUDE</title>
-<style>html,body{margin:0;height:100%;background:#1e1e1e;color:#ddd;font:15px/22px -apple-system,BlinkMacSystemFont,sans-serif}
-body{display:grid;place-items:center}div{max-width:520px;padding:24px;text-align:center}b{color:#fff;font-size:20px;display:block;margin-bottom:12px}
+<style>html,body{margin:0;height:100%;background:#131316;color:#e4dccb;font:15px/22px -apple-system,BlinkMacSystemFont,sans-serif}
+body{display:grid;place-items:center}div{max-width:520px;padding:24px;text-align:center}b{color:#f3ead8;font-size:20px;display:block;margin-bottom:12px}
 span{color:#d97757}</style></head><body><div><b><span>w</span>CLAUDE</b>${ok ? t('yt.pageOk') : t('yt.pageFail')}</div></body></html>`;
 
 async function youtubeConnect() {
