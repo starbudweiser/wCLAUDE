@@ -115,6 +115,8 @@ The server starts wCLAUDE in the background when needed (it never takes the focu
 | `watch_digest` | What changed in the watched sources since last read, grouped, with each source's note for the agent; then sources that need you or failed. |
 | `watch_list` / `watch_add` | List the watched sources; add one (or update it): page, RSS/Atom feed or GitHub releases, detected automatically. |
 | `watch_check` / `watch_history` / `watch_read` | Check now, read a source's past items, mark items read. |
+| `watch_report_context` / `watch_report_save` | Everything needed to write the weekly watch report (format, unread items, postponed decisions); save the report the agent wrote. |
+| `watch_report_answers` | The user's answers to a report (Yes / Later / No); note what was carried out. |
 | `youtube_status` / `youtube_connect` | YouTube API set-up state; connect the channel (consent in the user's usual browser). |
 | `youtube_channel` / `youtube_list_videos` / `youtube_get_video` | Channel figures, videos with privacy, schedule and statistics, video details. |
 | `youtube_upload_video` / `youtube_upload_status` | Upload a local video of any size in the background (private by default) and follow it. |
@@ -144,6 +146,7 @@ wCLAUDE can keep an eye on pages, RSS/Atom feeds and GitHub releases while no ag
 - Each source is an address plus a **note for the agent** (what matters, what to ignore); a group can carry a shared brief.
 - **No AI in the app**: detection is deterministic. Pages are read in a hidden wCLAUDE view, with your sessions; feeds and GitHub releases with a plain request. The first reading is the reference and raises no alert. After that: added lines of the page (or of a chosen **page area**), new feed entries, new releases, or a higher version number. **Keywords** limit alerts to additions that mention them. Click **Test** before adding to see what wCLAUDE reads.
 - One silent, grouped notification per pass (it can be turned off in Settings › Watch). Data: `watch.json` in the profile folder.
+- **Weekly report, written by your agent.** Once a week, or when you ask from the Reports page, `watch_digest` tells the connected agent a report is due. The agent reads the watch, checks it against your projects and saves a short report: one line per topic, details you can unfold, and decisions you answer with Yes, Later or No. The agent reads your answers the next time it connects. Any MCP agent can write it; wCLAUDE only stores and shows it (`reports.json`).
 
 Limits: the watch only runs while wCLAUDE is open (the menu bar mode, the default, keeps it running; **Settings › Open wCLAUDE at login** makes it permanent). A page that changes all the time gives false alerts: use the page area, keywords and Test. Sign-in walls, CAPTCHAs and anti-bot checks are never bypassed: the source is marked as needing you, and the agent can hand over with `browser_request_user`. Discord and social networks are not supported.
 
