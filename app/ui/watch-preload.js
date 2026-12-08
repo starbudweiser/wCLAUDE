@@ -2,7 +2,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 if (location.protocol === 'file:' && /\/ui\/watch\.html$/.test(location.pathname)) {
-  const INVOKE = new Set(['watch:get', 'watch:test', 'watch:add', 'watch:remove', 'watch:enable', 'watch:read', 'watch:readSource', 'watch:check', 'watch:open']);
+  const INVOKE = new Set(['watch:get', 'watch:test', 'watch:add', 'watch:remove', 'watch:enable', 'watch:read', 'watch:readSource', 'watch:check', 'watch:open', 'watch:reports', 'watch:answer', 'watch:submit', 'watch:requestReport']);
   const i18n = ipcRenderer.sendSync('i18n');
   contextBridge.exposeInMainWorld('wclaude', {
     lang: i18n.lang,

@@ -298,7 +298,7 @@ const server = new McpServer(
       'Sign-in: never ask for or type passwords. Use browser_keychain_fill; the user approves in a macOS dialog and the password is never shared with you. Typing into password or payment-card fields is blocked.',
       'When a page needs the user (sign-in without a saved Keychain entry, CAPTCHA, two-factor code, "unusual activity" block), call browser_request_user: wCLAUDE asks the user to act in its window and returns when they are done. Never try to get past those checks yourself.',
       'Google: the user\'s Google session (Flow, Flow Music, Gemini, YouTube…) is normally already signed in. If a Google page asks to sign in, never try it yourself: ask the user to use File › Import Google Session from <browser> in wCLAUDE.',
-      'Watch: wCLAUDE checks the user\'s watched pages, feeds and GitHub releases while you are away. Call watch_digest when you start a task that may relate to them (or when the user asks what is new), then watch_read the items you have handled.',
+      'Watch: wCLAUDE checks the user\'s watched pages, feeds and GitHub releases while you are away. Call watch_digest when you start a task that may relate to them (or when the user asks what is new), then watch_read the items you have handled. When the digest says a watch report is due, write it (watch_report_context, then watch_report_save); the user answers its decisions in wCLAUDE, read them with watch_report_answers.',
       'YouTube: prefer the youtube_* tools (official API) over driving YouTube Studio pages; they upload videos of any size and read statistics reliably.',
       'Ask the user before publishing, posting, sending a message, buying, accepting terms or deleting anything.',
     ].join('\n'),
@@ -937,6 +937,12 @@ tool('watch_digest', 'What changed in the user\'s watched sources (pages, RSS fe
     if (read.length) out.push('', '## Recently read', ...read.map((it) => itemLine(it, srcById.get(it.sourceId), { lines: false })));
   }
   if (unread.length) out.push('', `After reading: watch_read {"ids":[${unread.map((i) => i.id).join(',')}]}`);
+  try {
+    const r = await wapi('GET', '/watch/reports');
+    if (r.due) out.push('', `Watch report ${REPORT_DUE[r.due]}: call watch_report_context, write it, then watch_report_save.`);
+    const decided = r.reports.filter((x) => x.submittedAt && x.decisions.some((d) => d.answer === 'yes' && !d.applied));
+    if (decided.length) out.push('', 'The user answered a watch report: call watch_report_answers to see what to apply.');
+  } catch { /* rapports indisponibles */ }
   return out.join('\n');
 }, { readOnlyHint: true });
 
@@ -984,6 +990,85 @@ tool('watch_read', 'Mark watch items as read (ids from watch_digest), or "all".'
 }, async ({ ids }) => {
   const r = await wapi('POST', '/watch/read', { ids });
   return `${r.marked} item${r.marked === 1 ? '' : 's'} marked read.`;
+});
+
+// ---------------------------------------------------------------- Watch reports (written by the connected agent)
+// wCLAUDE stores and shows the report and collects the user's decisions; the agent does the reading and the writing.
+const REPORT_DUE = { requested: 'requested by the user', first: 'never written yet', weekly: 'due (last one is over a week old)' };
+const FAMILY_HELP = 'skyrim (Skyrim Mac Toolkit apps), toolkit (DESKTOP MAC TOOLKIT apps and shared tools), clients (client apps), other';
+
+tool('watch_report_context', 'Everything needed to write the weekly watch report: what the report is for, the exact format, the unread watch items with each source\'s note, and decisions still waiting from earlier reports. Read it, compare each item with the user\'s real workflow (their projects, build tools, installed versions), then call watch_report_save.', {}, async () => {
+  const [d, r] = await Promise.all([wapi('GET', '/watch/digest'), wapi('GET', '/watch/reports')]);
+  const srcById = new Map(d.sources.map((s) => [s.id, s]));
+  const unread = d.items.filter((i) => !i.read).reverse();
+  const out = [
+    `watch_report_context · ${unread.length} unread item${unread.length === 1 ? '' : 's'} · report ${r.due ? REPORT_DUE[r.due] : 'not due'} · user language: ${r.lang}`,
+    '',
+    'PURPOSE: tell the user what, in this week\'s watch, should change in their development workflow, and let them decide. The screen must stay calm and short: the user finds long text tiring.',
+    '',
+    'WRITE (in the user\'s language, plain words, no jargon, no filler, no bold, no dashes as punctuation):',
+    '- summary: ONE sentence, at most 20 words (e.g. how many decisions, which family is concerned, "nothing for client apps").',
+    '- decisions: only things that need a yes/no from the user. title = a short action starting with a verb, at most 8 words ("Move mORTEX to Vortex 2.12"). family = ' + FAMILY_HELP + '. label = the app or tool concerned, 1-2 words. effort = 1 small, 2 medium, 3 big. details = 1 or 2 short sentences (why it matters, where in our code), at most 20 words each. link = the source page.',
+    '- infos: worth knowing, no decision needed. Same fields, no effort.',
+    '- quiet: items read that need no action, one short line each.',
+    '- Skip noise entirely (gossip, finance, politics, relative-date page changes). Verify facts in the user\'s files before claiming them; never invent.',
+    '- items_read: number of watch items covered. watch_item_ids: the ids you covered, so they are marked read.',
+  ];
+  const pending = r.reports.flatMap((x) => x.decisions.filter((dd) => dd.answer === 'later').map((dd) => `- ${dd.title} (${dd.label || dd.family}, report of ${fmtAt(x.createdAt)})`));
+  if (pending.length) out.push('', 'Decisions the user postponed earlier (bring them back if still relevant):', ...pending);
+  if (!unread.length) out.push('', 'No unread watch items.');
+  else {
+    out.push('', 'UNREAD ITEMS:');
+    const notes = new Set();
+    for (const it of unread) {
+      const src = srcById.get(it.sourceId);
+      out.push(itemLine(it, src));
+      if (src && src.note && !notes.has(src.id)) { out.push(`     note: ${src.note}`); notes.add(src.id); }
+    }
+  }
+  return out.join('\n');
+}, { readOnlyHint: true });
+
+const reportTopic = {
+  title: z.string().describe('Short title. Decisions: an action starting with a verb, at most 8 words.'),
+  family: z.enum(['skyrim', 'toolkit', 'clients', 'other']).describe(FAMILY_HELP),
+  label: z.string().optional().describe('App or tool concerned, 1-2 words (e.g. "mORTEX").'),
+  details: z.array(z.string()).max(3).optional().describe('1 or 2 short sentences shown when the user unfolds the line.'),
+  link: z.object({ url: z.string(), label: z.string().optional() }).optional().describe('Source page.'),
+};
+
+tool('watch_report_save', 'Save the watch report you wrote; wCLAUDE shows it in its Watch tab, where the user answers each decision with Yes / Later / No. Read watch_report_context first for the format.', {
+  title: z.string().optional().describe('E.g. "Week of 1 December". Default: the date.'),
+  summary: z.string().describe('One sentence, at most 20 words.'),
+  decisions: z.array(z.object({ ...reportTopic, effort: z.number().int().min(1).max(3).describe('1 small, 2 medium, 3 big.') })).max(12).default([]),
+  infos: z.array(z.object(reportTopic)).max(12).default([]),
+  quiet: z.array(z.string()).max(30).default([]).describe('Items read that need no action, one short line each.'),
+  items_read: z.number().int().optional(),
+  watch_item_ids: z.array(z.number().int()).optional().describe('Watch item ids covered by the report; they are marked read.'),
+}, async (a) => {
+  const { watch_item_ids: ids, ...report } = a;
+  const rep = await wapi('POST', '/watch/reports/save', { report, agent: agentName });
+  let marked = 0;
+  if (ids && ids.length) marked = (await wapi('POST', '/watch/read', { ids })).marked;
+  return `Report saved (${rep.id}): ${rep.decisions.length} decision${rep.decisions.length === 1 ? '' : 's'}, ${rep.infos.length} info, ${rep.quiet.length} quiet. ${marked} watch item${marked === 1 ? '' : 's'} marked read. The user sees it in wCLAUDE › Watch › Reports; read their answers later with watch_report_answers.`;
+});
+
+tool('watch_report_answers', 'The user\'s answers to watch reports: decisions accepted (to apply), postponed or refused, and what was already applied. After doing an accepted decision, report it with "applied" so it is not done twice.', {
+  report_id: z.string().optional().describe('Report id; default: every report with answers.'),
+  applied: z.array(z.object({ decision_id: z.string(), note: z.string().optional() })).optional().describe('Decisions you have just carried out (needs report_id).'),
+}, async ({ report_id, applied }) => {
+  if (applied && applied.length) {
+    if (!report_id) throw new Error('report_id is required with applied');
+    await wapi('POST', '/watch/reports/applied', { id: report_id, applied });
+  }
+  const r = await wapi('GET', '/watch/reports');
+  const list = r.reports.filter((x) => (report_id ? x.id === report_id : x.decisions.some((d) => d.answer)));
+  if (!list.length) return report_id ? 'No such report.' : 'No answers yet.';
+  const word = { yes: 'YES, apply', later: 'later', no: 'no' };
+  return list.map((x) => [
+    `## ${x.title || fmtAt(x.createdAt)} (${x.id}) · ${x.submittedAt ? `answers sent ${fmtAt(x.submittedAt)}` : 'answers not sent yet (provisional)'}`,
+    ...x.decisions.map((d) => `- [${d.id}] ${d.title} · ${d.label || d.family} · ${d.answer ? word[d.answer] : 'no answer'}${d.applied ? ` · applied ${fmtAt(d.applied.at)}${d.applied.note ? `: ${d.applied.note}` : ''}` : ''}`),
+  ].join('\n')).join('\n\n') + '\nOnly act on YES answers whose report says "answers sent". Ask the user before anything risky.';
 });
 
 const transport = new StdioServerTransport();

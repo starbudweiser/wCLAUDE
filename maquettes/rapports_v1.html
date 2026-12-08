@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>wCLAUDE · Veille · Rapports (maquette)</title>
+<style>
+/* Socle — généré depuis tokens.json (thème sombre par défaut, clair via data-theme="light" ou préférence système) */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131316;
+  --bg-sunken: #0c0c0e;
+  --bg-inset: #101013;
+  --surface: #1c1c1f;
+  --surface-raised: #232327;
+  --surface-hover: #2c2c31;
+  --surface-selected: #35353a;
+  --control: #2c2c31;
+  --control-hover: #38383e;
+  --control-pressed: #232327;
+  --control-strong: #404046;
+  --border: #303035;
+  --border-strong: #404046;
+  --border-subtle: #26262a;
+  --border-control: #7a7a82;
+  --text-strong: #f3ead8;
+  --text: #e4dccb;
+  --text-muted: #a29c90;
+  --text-subtle: #8a8a92;
+  --text-disabled: #636368;
+  --accent: #0a84ff;
+  --on-accent: #041a33;
+  --accent-fill: #0369a1;
+  --accent-fill-hover: #075985;
+  --accent-fill-pressed: #0c4a6e;
+  --on-accent-fill: #f3ead8;
+  --accent-text: #409cff;
+  --action: #fbbf24;
+  --action-hover: #f59e0b;
+  --action-pressed: #d97706;
+  --on-action: #1a1a1a;
+  --success: #30d158;
+  --success-bg: #14391f;
+  --success-border: #22c55e;
+  --success-soft: #86efac;
+  --warning: #ff9f0a;
+  --warning-bg: #3f2a0c;
+  --warning-border: #f59e0b;
+  --warning-soft: #fde68a;
+  --danger: #ff453a;
+  --danger-bg: #4a1c1c;
+  --danger-border: #ef4444;
+  --danger-soft: #fecaca;
+  --danger-fill: #923535;
+  --info-border: #409cff;
+  --info-soft: #bae6fd;
+  --bubble-help: #0ea5e9;
+  --bubble-tip: #22c55e;
+  --bubble-warning: #fbbf24;
+  --bubble-danger: #ef4444;
+  --bubble-ai: #f59e0b;
+  --on-bubble: #1a1a1a;
+  --bubble-icon: #262626;
+  --focus-ring: #409cff;
+  --scrim: rgba(0, 0, 0, 0.75);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ece3d0;
+  --bg-sunken: #e6dcc4;
+  --bg-inset: #efe7d3;
+  --surface: #f7f1e3;
+  --surface-raised: #f7f1e3;
+  --surface-hover: #e6dbc0;
+  --surface-selected: #dbcdae;
+  --control: #e1d6bd;
+  --control-hover: #d8cbae;
+  --control-pressed: #cdbf9f;
+  --control-strong: #d3c5a4;
+  --border: #d6c9ab;
+  --border-strong: #c0b08c;
+  --border-subtle: #e3d9c1;
+  --border-control: #857859;
+  --text-strong: #1c180e;
+  --text: #2b2619;
+  --text-muted: #5c533d;
+  --text-subtle: #5f553e;
+  --text-disabled: #a89d82;
+  --accent: #0369a1;
+  --on-accent: #ffffff;
+  --accent-fill: #0369a1;
+  --accent-fill-hover: #075985;
+  --accent-fill-pressed: #0c4a6e;
+  --on-accent-fill: #ffffff;
+  --accent-text: #035a87;
+  --action: #fbbf24;
+  --action-hover: #f59e0b;
+  --action-pressed: #d97706;
+  --on-action: #1a1a1a;
+  --success: #276038;
+  --success-bg: #d9e6c9;
+  --success-border: #3f8f5a;
+  --success-soft: #1f4a2c;
+  --warning: #764b06;
+  --warning-bg: #f3e0b4;
+  --warning-border: #a86f1a;
+  --warning-soft: #5e3a05;
+  --danger: #9e2c1b;
+  --danger-bg: #f2d5c8;
+  --danger-border: #c0392b;
+  --danger-soft: #6e1e12;
+  --danger-fill: #e39a8c;
+  --info-border: #0369a1;
+  --info-soft: #0c4a6e;
+  --bubble-help: #0ea5e9;
+  --bubble-tip: #22c55e;
+  --bubble-warning: #fbbf24;
+  --bubble-danger: #ef4444;
+  --bubble-ai: #f59e0b;
+  --on-bubble: #1a1a1a;
+  --bubble-icon: #262626;
+  --focus-ring: #035a87;
+  --scrim: rgba(43, 38, 25, 0.45);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #ece3d0;
+    --bg-sunken: #e6dcc4;
+    --bg-inset: #efe7d3;
+    --surface: #f7f1e3;
+    --surface-raised: #f7f1e3;
+    --surface-hover: #e6dbc0;
+    --surface-selected: #dbcdae;
+    --control: #e1d6bd;
+    --control-hover: #d8cbae;
+    --control-pressed: #cdbf9f;
+    --control-strong: #d3c5a4;
+    --border: #d6c9ab;
+    --border-strong: #c0b08c;
+    --border-subtle: #e3d9c1;
+    --border-control: #857859;
+    --text-strong: #1c180e;
+    --text: #2b2619;
+    --text-muted: #5c533d;
+    --text-subtle: #5f553e;
+    --text-disabled: #a89d82;
+    --accent: #0369a1;
+    --on-accent: #ffffff;
+    --accent-fill: #0369a1;
+    --accent-fill-hover: #075985;
+    --accent-fill-pressed: #0c4a6e;
+    --on-accent-fill: #ffffff;
+    --accent-text: #035a87;
+    --action: #fbbf24;
+    --action-hover: #f59e0b;
+    --action-pressed: #d97706;
+    --on-action: #1a1a1a;
+    --success: #276038;
+    --success-bg: #d9e6c9;
+    --success-border: #3f8f5a;
+    --success-soft: #1f4a2c;
+    --warning: #764b06;
+    --warning-bg: #f3e0b4;
+    --warning-border: #a86f1a;
+    --warning-soft: #5e3a05;
+    --danger: #9e2c1b;
+    --danger-bg: #f2d5c8;
+    --danger-border: #c0392b;
+    --danger-soft: #6e1e12;
+    --danger-fill: #e39a8c;
+    --info-border: #0369a1;
+    --info-soft: #0c4a6e;
+  --bubble-help: #0ea5e9;
+  --bubble-tip: #22c55e;
+  --bubble-warning: #fbbf24;
+  --bubble-danger: #ef4444;
+  --bubble-ai: #f59e0b;
+  --on-bubble: #1a1a1a;
+  --bubble-icon: #262626;
+    --focus-ring: #035a87;
+    --scrim: rgba(43, 38, 25, 0.45);
+  }
+}
+:root {
+  --space-1: 4px;
+  --space-1\.5: 6px;
+  --space-2: 8px;
+  --space-2\.5: 10px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 4px;
+  --radius-field: 0px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+  --size-bar: 40px;
+  --size-control: 32px;
+  --size-control-lg: 36px;
+  --size-cta: 56px;
+  --size-choice: 16px;
+  --size-scrollbar: 8px;
+  --size-sidebar-min: 200px;
+  --size-splash-width: 500px;
+  --size-splash-height: 190px;
+  --size-splash-title: 40px;
+  --opacity-disabled: 0.4;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Socle — référence CSS des composants, branchée sur les tokens. Style totalement plat : ni ombre, ni dégradé, ni contour de bouton. */
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 12px; line-height: 16px; }
+.sc-stack { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); }
+.sc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+:where(.sc-btn, .sc-tab, .sc-field__input, .sc-option):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Button */
+.sc-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1\.5); height: var(--size-control); box-sizing: border-box; padding: 0 var(--space-3); border: 1px solid transparent; border-radius: var(--radius); font: 500 12px/16px var(--font-sans); color: var(--text-strong); background: var(--control); cursor: pointer; white-space: nowrap; transition: background-color .15s; }
+.sc-btn--secondary:hover { background: var(--control-hover); }
+.sc-btn--secondary:active { background: var(--control-pressed); }
+.sc-btn--tertiary { background: var(--control-strong); }
+.sc-btn--tertiary:hover { background: var(--control-hover); }
+.sc-btn--primary { height: var(--size-control-lg); padding: 0 var(--space-4); background: var(--accent-fill); color: var(--on-accent-fill); font-weight: 700; text-transform: uppercase; letter-spacing: .025em; }
+.sc-btn--primary:hover { background: var(--accent-fill-hover); }
+.sc-btn--primary:active { background: var(--accent-fill-pressed); }
+.sc-btn--flow-back { height: var(--size-control-lg); padding: 0 var(--space-4); font-weight: 700; text-transform: uppercase; letter-spacing: .025em; }
+.sc-btn--action { height: var(--size-cta); padding: 0 var(--space-4); background: var(--action); color: var(--on-action); font: 700 14px/20px var(--font-sans); }
+.sc-btn--action:hover { background: var(--action-hover); }
+.sc-btn--action:active { background: var(--action-pressed); }
+.sc-btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+/* contenu centré en largeur et en hauteur : icône carrée de 16px sans marge, espacement final des capitales rendu à gauche */
+.sc-btn { text-align: center; padding-block: 0; }
+.sc-btn > svg, .sc-btn > .sc-btn__icon { flex: none; display: block; width: 16px; height: 16px; margin: 0; }
+.sc-btn--primary, .sc-btn--flow-back { padding-inline: calc(var(--space-4) + .0125em) calc(var(--space-4) - .0125em); }
+
+/* Choice */
+.sc-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-3); }
+.sc-group__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2\.5); font-weight: 700; color: var(--text); }
+.sc-group__hint { font-size: 10px; font-weight: 400; color: var(--text-subtle); }
+.sc-options { display: flex; flex-direction: column; gap: var(--space-1); }
+.sc-option { display: flex; align-items: flex-start; gap: var(--space-2\.5); padding: var(--space-1\.5) var(--space-2); border-radius: var(--radius); color: var(--text); cursor: pointer; }
+.sc-option:hover { background: var(--surface-hover); }
+.sc-option.is-selected { background: var(--surface-selected); color: var(--text-strong); }
+/* Survol et sélection sans encadré (cartes, lignes, tuiles) : seul le fond change */
+.sc-selectable { transition: background-color 150ms ease-out; cursor: pointer; outline: none; }
+.sc-selectable:hover { background: var(--surface-hover); }
+.sc-selectable.is-selected { background: var(--surface-selected); color: var(--text-strong); }
+.sc-selectable:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sc-selectable { transition: none; } }
+/* Encart de résumé (état + action) : contenu centré */
+.sc-summary { display: flex; flex-direction: column; align-items: center; gap: var(--space-1\.5); text-align: center; padding: var(--space-3); border-radius: var(--radius-lg); background: var(--surface-raised); }
+.sc-option__label { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-weight: 500; line-height: 1.25; }
+.sc-choice { width: var(--size-choice); height: var(--size-choice); box-sizing: border-box; flex: none; margin-top: 1px; border: 1.5px solid var(--border-control); background: var(--surface); display: grid; place-items: center; color: var(--on-accent); font: 700 11px/1 var(--font-sans); }
+.sc-choice--radio { border-radius: var(--radius-full); }
+.sc-choice--check { border-radius: var(--radius); }
+.is-selected .sc-choice { border-color: var(--accent); background: var(--accent); }
+.sc-dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--on-accent); }
+
+/* Badge — plat : teinte pleine (par défaut) ou pastille (--dot) */
+.sc-badge { display: inline-flex; align-items: center; gap: var(--space-1\.5); font: 500 10px/14px var(--font-sans); padding: var(--space-1) var(--space-2); white-space: nowrap; border: 0; border-radius: var(--radius); background: var(--control); color: var(--text); }
+.sc-badge--accent { background: var(--control); color: var(--accent-text); }
+.sc-badge--success { background: var(--success-bg); color: var(--success-soft); }
+.sc-badge--warning { background: var(--warning-bg); color: var(--warning-soft); }
+.sc-badge--danger { background: var(--danger-bg); color: var(--danger-soft); }
+.sc-badge--dot { background: none; padding-left: 0; padding-right: 0; color: var(--text-muted); }
+.sc-badge--dot::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; flex: none; }
+.sc-badge--dot.sc-badge--accent { color: var(--accent-text); }
+.sc-badge--dot.sc-badge--success { color: var(--success); }
+.sc-badge--dot.sc-badge--warning { color: var(--warning); }
+.sc-badge--dot.sc-badge--danger { color: var(--danger); }
+
+/* Tabs */
+.sc-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.sc-tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0 var(--space-3) var(--space-2); color: var(--text-subtle); font: 500 12px/16px var(--font-sans); cursor: pointer; }
+.sc-tab:hover { color: var(--text); }
+.sc-tab.is-active { border-bottom-color: var(--accent); color: var(--text-strong); font-weight: 700; }
+
+/* Callout */
+.sc-callout { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2\.5); border-radius: var(--radius); border: 1px solid; }
+.sc-callout--info { background: var(--surface-raised); border-color: var(--info-border); color: var(--info-soft); }
+.sc-callout--success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-soft); }
+.sc-callout--warning { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-soft); }
+.sc-callout--danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-soft); }
+.sc-callout b { font-weight: 700; }
+.sc-bubble { display: flex; align-items: flex-start; gap: var(--space-2); max-width: 340px; padding: 8px 10px; border-radius: 6px; background: var(--bubble-help); color: var(--on-bubble); }
+.sc-bubble--tip { background: var(--bubble-tip); }
+.sc-bubble--warning { background: var(--bubble-warning); }
+.sc-bubble--danger { background: var(--bubble-danger); }
+.sc-bubble--ai { background: var(--bubble-ai); }
+.sc-bubble__icon { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 14px; padding: 5px; border-radius: 4px; background: var(--bubble-icon); color: #fff; font-size: 12px; line-height: 1; }
+.sc-bubble b { font-weight: 700; }
+.sc-popover { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); box-sizing: border-box; width: 340px; max-width: 100%; padding: var(--space-6); border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: center; }
+.sc-popover__badge { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--success-border); color: #fff; font-size: 26px; line-height: 1; }
+.sc-popover__title { margin: 0; font: 700 20px/28px var(--font-sans); letter-spacing: .025em; color: var(--text-strong); }
+.sc-popover__keys { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-2); color: var(--text-muted); font: 400 12px/16px var(--font-sans); }
+.sc-keycap { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 44px; padding: 6px 10px; border-radius: var(--radius); background: var(--control); color: var(--text-strong); font: 500 14px/16px var(--font-sans); }
+.sc-keycap small { font: 400 10px/12px var(--font-sans); color: var(--text-muted); }
+.sc-popover__note { align-self: stretch; box-sizing: border-box; padding: var(--space-3); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-raised); color: var(--text-muted); text-align: left; font: 400 12px/16px var(--font-sans); }
+.sc-popover__note b { display: block; margin-bottom: 4px; color: var(--accent-text); font-weight: 700; }
+
+/* Panel */
+.sc-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-3); }
+.sc-panel__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-2); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.sc-panel__title { font: 700 14px/20px var(--font-sans); letter-spacing: .025em; color: var(--text-strong); }
+.sc-panel__meta { font: 11px/16px var(--font-mono); color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+.sc-eyebrow { font: 700 12px/16px var(--font-sans); letter-spacing: .05em; text-transform: uppercase; color: var(--text-subtle); }
+.sc-reading { margin: var(--space-2) 0 0; padding: var(--space-3); background: var(--bg-inset); border-radius: var(--radius); font-size: 15px; line-height: 1.625; color: var(--text); }
+
+/* Field */
+.sc-field { display: flex; flex-direction: column; gap: var(--space-1\.5); }
+.sc-field__label { font-weight: 500; color: var(--text); }
+.sc-field__input { height: var(--size-control-lg); box-sizing: border-box; padding: 0 var(--space-3); background: var(--bg-sunken); color: var(--text-strong); border: 1px solid transparent; border-radius: var(--radius-field); font: 12px/16px var(--font-sans); }
+textarea.sc-field__input { height: auto; min-height: 80px; padding: var(--space-3); resize: vertical; }
+select.sc-field__input { appearance: none; -webkit-appearance: none; padding-right: calc(var(--space-6) + var(--space-1)); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23aaaaaa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right var(--space-2) center; background-size: 12px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.sc-field__input { min-width: 0; text-overflow: ellipsis; }
+.sc-field__input::placeholder { color: var(--text-subtle); }
+.sc-field__hint { font-size: 11px; color: var(--text-subtle); }
+.sc-field.is-invalid .sc-field__input { border-color: var(--danger-border); }
+.sc-field.is-invalid .sc-field__hint { color: var(--danger); }
+
+/* Dialog */
+.sc-scrim { background: var(--scrim); padding: var(--space-6); display: grid; place-items: center; }
+.sc-dialog { width: 100%; max-width: 440px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+.sc-dialog--danger { border-color: var(--danger-border); }
+.sc-dialog__title { margin: 0; font: 700 16px/24px var(--font-sans); letter-spacing: .025em; color: var(--text-strong); }
+.sc-dialog__body { margin: 0; line-height: 1.625; color: var(--text-muted); }
+.sc-dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+
+/* Log */
+.sc-log { background: var(--bg-sunken); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-3); font: 12px/18px var(--font-mono); color: var(--text-muted); }
+.sc-log .is-head { color: var(--accent-text); font-weight: 700; }
+.sc-log .is-ok { color: var(--success); }
+.sc-log .is-warn { color: var(--warning); }
+.sc-log .is-err { color: var(--danger); }
+
+/* Grille de modules — maçonnerie : colonnes d'au moins 550px, chaque bloc à sa hauteur, sans trou */
+.sc-modules { columns: 550px; column-gap: var(--space-4); }
+.sc-modules > * { break-inside: avoid; margin: 0 0 var(--space-4); }
+
+/* Sous-titre d'un bloc, valeurs saisies, étiquettes de valeurs */
+.sc-subtitle { margin: 0; font: 400 12px/1.625 var(--font-sans); color: var(--accent-text); }
+.sc-field__input--value { color: var(--accent-text); text-align: right; font-variant-numeric: tabular-nums; }
+.sc-chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 3px var(--space-2); border-radius: var(--radius-full); background: var(--control); color: var(--accent-text); font: 500 12px/16px var(--font-sans); }
+.sc-chip button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font: 700 10px/1 var(--font-sans); }
+
+/* Segmented — choix à niveaux : l'option choisie prend la couleur de son niveau */
+.sc-segmented { display: inline-flex; gap: 2px; padding: 2px; background: var(--bg-sunken); border-radius: var(--radius); }
+.sc-segmented__option { border: 0; background: none; color: var(--text-muted); padding: 0 var(--space-2\.5); height: 26px; border-radius: var(--radius); font: 500 12px/16px var(--font-sans); cursor: pointer; }
+.sc-segmented__option.is-selected.is-strong { background: var(--accent-fill); color: var(--on-accent-fill); }
+.sc-segmented__option.is-selected.is-soft { background: var(--control); color: var(--accent-text); }
+.sc-segmented__option.is-selected.is-neutral { background: var(--control); color: var(--text); }
+
+/* wCLAUDE — base commune des pages de l'interface, branchée sur les tokens Socle (textes à 110 %). */
+
+
+
+:root { color-scheme: dark; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 13px/18px var(--font-sans); -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+button { font: inherit; }
+.ic { display: block; flex: none; width: 16px; height: 16px; }
+
+/* Socle × 1,1 */
+.sc-btn { font: 500 13px/18px var(--font-sans); }
+.sc-btn--primary { font-weight: 700; }
+.sc-field__input { font: 13px/18px var(--font-sans); }
+.sc-panel__title { font: 700 15px/22px var(--font-sans); }
+.sc-badge { font: 500 11px/15px var(--font-sans); }
+
+.sc-btn--secondary { background: var(--control); }
+.sc-btn.is-on { background: var(--accent-fill); color: var(--on-accent-fill); }
+.sc-option.is-disabled { opacity: var(--opacity-disabled); pointer-events: none; }
+.sc-btn.is-on:hover { background: var(--accent-fill-hover); }
+
+:where(button, input, a, [tabindex]):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* wCLAUDE — onglet Veille (maquette validée du 10/11/2026), tokens Socle, thème sombre, textes à 110 %. */
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); user-select: none; }
+.mono { font: 12px/17px var(--font-mono); font-variant-numeric: tabular-nums; }
+.caps { font-weight: 700; letter-spacing: .05em; padding-left: calc(var(--space-3) + .025em); padding-right: calc(var(--space-3) - .025em); text-transform: uppercase; }
+.w { color: #d97757; font-weight: 700; }
+
+#app { display: grid; grid-template-columns: 228px minmax(0, 1fr); height: 100%; }
+
+/* colonne des sources */
+#side { border-right: 1px solid var(--border); padding: var(--space-3); display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+#addBtn { margin-bottom: var(--space-2); justify-content: center; }
+#sources { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; flex: 1; }
+.gh { font: 700 11px/15px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-subtle); padding: var(--space-3) var(--space-2) var(--space-1); }
+.row { display: flex; align-items: center; gap: var(--space-2); min-height: 30px; padding: 0 var(--space-2); border-radius: var(--radius); color: var(--text); cursor: default; border: 0; background: none; font: inherit; text-align: left; width: 100%; }
+.row:hover { background: var(--surface-hover); }
+.row.on { background: var(--surface-selected); color: var(--text-strong); font-weight: 700; }
+.row b { font-weight: inherit; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .n { font: 500 12px/16px var(--font-mono); color: var(--accent-text); }
+.row .st { color: var(--warning); }
+.row .st.er { color: var(--danger); }
+.row.off b { color: var(--text-subtle); }
+.dot { width: 6px; height: 6px; border-radius: var(--radius-full); flex: none; background: var(--success); }
+.dot.new { background: var(--accent-text); }
+.dot.needs_user { background: var(--warning); }
+.dot.error { background: var(--danger); }
+.dot.pending, .dot.paused { background: var(--text-subtle); }
+#lastPass { padding: var(--space-2); color: var(--text-subtle); font: 12px/16px var(--font-mono); }
+
+/* zone principale */
+#main { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); min-height: 0; overflow-y: auto; }
+#head { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; flex-wrap: wrap; }
+#head h1 { margin: 0; font: 700 15px/22px var(--font-sans); letter-spacing: .025em; color: var(--text-strong); flex: 1; min-width: 200px; }
+#headActions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+#sourceInfo { display: flex; flex-direction: column; gap: var(--space-2); background: var(--surface); border-radius: var(--radius); padding: var(--space-3); color: var(--text-muted); }
+#sourceInfo .url { font: 12px/17px var(--font-mono); color: var(--accent-text); overflow-wrap: anywhere; user-select: text; }
+#sourceInfo .meta { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
+#list { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.card { background: var(--surface); border-radius: var(--radius); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2\.5, 10px); }
+.ch { display: flex; align-items: center; gap: var(--space-2); }
+.src { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.badge { font: 500 12px/15px var(--font-sans); padding: 3px var(--space-2); border-radius: var(--radius); background: var(--control); color: var(--text); white-space: nowrap; flex: none; }
+.badge.ac { color: var(--accent-text); }
+.when { margin-left: auto; color: var(--text-subtle); font: 12px/16px var(--font-mono); white-space: nowrap; flex: none; }
+.ct { font: 700 14px/20px var(--font-sans); color: var(--text-strong); overflow-wrap: anywhere; user-select: text; }
+.diff { background: var(--bg-sunken); border-radius: var(--radius); padding: var(--space-2) var(--space-3); font: 12px/18px var(--font-mono); color: var(--text); user-select: text; }
+.diff span { display: block; color: var(--success-soft); background: var(--success-bg); margin: 0 -6px; padding: 0 6px; overflow-wrap: anywhere; }
+.diff .more { color: var(--text-subtle); background: none; }
+.note { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--text-muted); }
+.note .ni { display: inline-flex; padding: 4px; border-radius: var(--radius); background: var(--bubble-ai); color: var(--on-bubble); flex: none; }
+.note .ni .ic { width: 14px; height: 14px; }
+.note span { padding-top: 2px; overflow-wrap: anywhere; }
+.acts { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+.it { display: flex; align-items: center; gap: var(--space-2); background: var(--surface); border-radius: var(--radius); padding: 0 var(--space-3); min-height: 42px; border: 0; width: 100%; font: inherit; color: inherit; text-align: left; cursor: default; }
+.it:hover { background: var(--surface-hover); }
+.it .ct { font-weight: 500; font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.it .src { max-width: 32%; flex: none; }
+.it.read { opacity: .7; }
+.sep { font: 700 11px/15px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-subtle); padding: var(--space-3) 0 0; }
+
+.empty { margin: auto; max-width: 460px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); color: var(--text-muted); padding: var(--space-6) 0; }
+.empty h2 { margin: 0; font: 700 17px/24px var(--font-sans); color: var(--text-strong); letter-spacing: .025em; }
+.empty p { margin: 0; line-height: 1.6; }
+
+/* dialogue « Ajouter une source » */
+#scrim { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; padding: var(--space-6); z-index: 10; overflow-y: auto; }
+#dlg { width: min(520px, 100%); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; user-select: text; }
+#dlg h2 { margin: 0; padding: var(--space-5) var(--space-6) 0; font: 700 17px/24px var(--font-sans); letter-spacing: .025em; color: var(--text-strong); }
+#dlg .body { padding: var(--space-4) var(--space-6) var(--space-5); display: flex; flex-direction: column; gap: 14px; }
+.fl { display: flex; flex-direction: column; gap: var(--space-1\.5); min-width: 0; }
+.fl > span { font-weight: 700; color: var(--text-strong); }
+.fl i { font-style: normal; font-weight: 400; color: var(--text-subtle); }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.inp { height: 36px; padding: 0 var(--space-3); background: var(--bg-sunken); color: var(--text-strong); border: 1px solid transparent; border-radius: var(--radius-field); font: 14px/18px var(--font-sans); min-width: 0; width: 100%; }
+.inp::placeholder { color: var(--text-subtle); }
+.inp:focus { outline: none; border-color: var(--focus-ring); }
+.inp.bad { border-color: var(--danger-border); }
+.inp.ta { height: auto; min-height: 76px; padding: var(--space-3); line-height: 1.5; resize: vertical; }
+.seg { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.chip { height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--space-3); background: var(--control); border-radius: var(--radius); color: var(--text); border: 0; font: 500 13px/18px var(--font-sans); cursor: default; }
+.chip:hover { background: var(--control-hover); }
+.chip.on { background: var(--accent-fill); color: var(--on-accent-fill); }
+#result { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) var(--space-3); border-radius: var(--radius); line-height: 1.5; }
+#result .ic { margin-top: 1px; }
+#result.ok { background: var(--success-bg); color: var(--success-soft); }
+#result.warn { background: var(--warning-bg); color: var(--warning-soft); }
+#result.err { background: var(--danger-bg); color: var(--danger-soft); }
+#result.busy { background: var(--surface); color: var(--text-muted); }
+#hint { margin: -4px 0 0; color: var(--text-subtle); font-size: 12px; line-height: 16px; }
+#dlg .foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: var(--space-4) var(--space-6); background: var(--surface-raised); border-top: 1px solid var(--border); }
+#dlg .foot .sc-btn { height: 36px; }
+
+</style>
+<style>
+/* Maquette de l'onglet Rapports : reprend watch.css tel quel, ajoute seulement ce qui est propre au rapport. */
+body { overflow: auto; }
+html, body { height: auto; min-height: 100%; }
+#app { height: 100vh; }
+.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.row .ic { color: var(--text-muted); }
+.row.on .ic { color: var(--text-strong); }
+.sub { padding-left: 30px; font-size: 12px; }
+.sub b { font-weight: 500; }
+.row.sub.on b { font-weight: 700; }
+
+#main { max-width: none; }
+.rp { max-width: 860px; display: flex; flex-direction: column; gap: var(--space-3); }
+.meta { color: var(--text-subtle); font: 12px/16px var(--font-mono); display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.meta .ag { color: var(--accent-text); }
+
+.sum { background: var(--surface); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.sum p { margin: 0; color: var(--text); line-height: 1.6; font-size: 14px; user-select: text; }
+.stats { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.stat { background: var(--bg-sunken); border-radius: var(--radius); padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: 2px; min-width: 120px; }
+.stat b { font: 700 17px/22px var(--font-mono); color: var(--text-strong); }
+.stat span { color: var(--text-subtle); font-size: 12px; }
+
+.fam { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-4) 0 0; }
+.fam h2 { margin: 0; font: 700 13px/18px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-strong); }
+.fam .cnt { color: var(--text-subtle); font: 12px/16px var(--font-mono); }
+
+.pt { background: var(--surface); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.pt .ct { font-size: 14px; }
+.pt .ch .badge.eff { color: var(--text-muted); }
+.kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px var(--space-3); line-height: 1.55; user-select: text; }
+.kv dt { color: var(--text-subtle); font-size: 12px; padding-top: 1px; }
+.kv dd { margin: 0; color: var(--text); }
+.kv code { font: 12px/17px var(--font-mono); color: var(--accent-text); background: var(--bg-sunken); padding: 1px 5px; border-radius: 4px; }
+.lk { color: var(--text-subtle); font: 12px/16px var(--font-mono); display: inline-flex; align-items: center; gap: 4px; }
+.lk .ic { width: 12px; height: 12px; }
+
+.dec { border-top: 1px solid var(--border); margin-top: var(--space-1); padding-top: var(--space-3); display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.dec .q { flex: 1; min-width: 220px; color: var(--text-strong); font-weight: 700; }
+.dec .seg .chip { height: 30px; }
+.dec .seg .chip.on.later { background: var(--control-hover); color: var(--text-strong); }
+.dec .seg .chip.on.skip { background: var(--control-hover); color: var(--text-muted); }
+.dec textarea { flex-basis: 100%; }
+
+.none { color: var(--text-subtle); background: var(--surface); border-radius: var(--radius); padding: var(--space-3) var(--space-4); }
+
+details.quiet { background: var(--surface); border-radius: var(--radius); }
+details.quiet summary { list-style: none; padding: 0 var(--space-4); min-height: 42px; display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); cursor: default; }
+details.quiet summary::-webkit-details-marker { display: none; }
+details.quiet summary .ic { transition: transform .15s; }
+details.quiet[open] summary .ic { transform: rotate(90deg); }
+details.quiet ul { margin: 0; padding: 0 var(--space-4) var(--space-3) 40px; color: var(--text-muted); line-height: 1.7; user-select: text; }
+
+.foot { position: sticky; bottom: calc(var(--space-4) * -1); margin: var(--space-2) 0 calc(var(--space-4) * -1); background: var(--surface-raised); border-top: 1px solid var(--border); padding: var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-3); border-radius: var(--radius) var(--radius) 0 0; }
+.foot .prog { flex: 1; color: var(--text-muted); }
+.foot .prog b { color: var(--text-strong); font-family: var(--font-mono); }
+.bar { height: 4px; background: var(--bg-sunken); border-radius: 2px; margin-top: 6px; overflow: hidden; max-width: 260px; }
+.bar i { display: block; height: 100%; width: 40%; background: var(--accent-text); }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <button id="addBtn" class="sc-btn sc-btn--secondary" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Ajouter une source</span></button>
+    <nav id="sources">
+      <button class="row" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg><b>Rapports</b><span class="n">1</span></button>
+      <button class="row sub on" type="button"><b>Semaine du 1er décembre</b></button>
+      <button class="row sub" type="button"><b>Semaine du 24 novembre</b></button>
+      <button class="row sub" type="button"><b>Semaine du 17 novembre</b></button>
+      <button class="row" type="button"><b>Toutes les nouveautés</b><span class="n">89</span></button>
+      <div class="gh">Communication Skyrim Mac Toolkit</div>
+      <button class="row" type="button"><span class="dot new"></span><b>r/macgaming : lancement mABBAJACK</b><span class="n">11</span></button>
+      <div class="gh">Gestionnaires de mods</div>
+      <button class="row" type="button"><span class="dot new"></span><b>Vortex</b><span class="n">2</span></button>
+      <button class="row" type="button"><span class="dot"></span><b>Mod Organizer 2</b></button>
+      <button class="row" type="button"><span class="dot"></span><b>Wabbajack</b></button>
+      <button class="row" type="button"><span class="dot"></span><b>SkyrimMT</b></button>
+      <div class="gh">IA locale</div>
+      <button class="row" type="button"><span class="dot new"></span><b>Edge0 (blog)</b><span class="n">7</span></button>
+      <button class="row" type="button"><span class="dot new"></span><b>Vision IA (newsletter)</b><span class="n">6</span></button>
+      <button class="row" type="button"><span class="dot new"></span><b>MAGI-2 (Sand.ai, Hugging Face)</b><span class="n">3</span></button>
+      <button class="row" type="button"><span class="dot"></span><b>MAGI-2 (code GitHub)</b></button>
+      <button class="row" type="button"><span class="dot"></span><b>Turbo MLX</b></button>
+      <div class="gh">Mods</div>
+      <button class="row" type="button"><span class="dot new"></span><b>SkyUI</b><span class="n">2</span></button>
+      <button class="row" type="button"><span class="dot"></span><b>SKQE Papyrus (pex)</b></button>
+      <div class="gh">Rendu</div>
+      <button class="row" type="button"><span class="dot new"></span><b>Bottled Shaders</b><span class="n">4</span></button>
+      <button class="row" type="button"><span class="dot new"></span><b>FX Steam Launcher</b><span class="n">4</span></button>
+      <button class="row" type="button"><span class="dot"></span><b>ENB Series</b></button>
+      <div class="gh">Misc</div>
+      <button class="row" type="button"><span class="dot new"></span><b>Korben.info</b><span class="n">50</span></button>
+    </nav>
+    <div id="lastPass">Dernier passage 11:28</div>
+  </aside>
+
+  <main id="main">
+    <div id="head">
+      <h1>Rapport de veille · semaine du 1er décembre</h1>
+      <div id="headActions">
+        <button class="sc-btn sc-btn--secondary caps" type="button">Ouvrir les sources</button>
+        <button class="sc-btn sc-btn--secondary caps" type="button">Demander un nouveau rapport</button>
+      </div>
+    </div>
+
+    <div class="rp">
+      <div class="meta"><span>Lundi 8 décembre · 11:34</span><span>Rédigé par <span class="ag">Claude Code</span></span><span>89 éléments lus, du 28 novembre au 8 décembre</span></div>
+
+      <section class="sum">
+        <p>Semaine calme pour les applis clients, chargée pour le kit Skyrim. mORTEX a deux versions de retard sur Vortex, dont une correction des téléchargements interrompus qui touche aussi mABBAJACK. Bottled Shaders a sorti huit versions en onze jours : le pont mDLSS mérite un nouvel essai.</p>
+        <p>Côté IA locale, une démonstration montre qu'un modèle MLX piégé peut lancer des commandes sur un Mac. Nos commandes locales chargent des poids téléchargés : je propose d'en vérifier l'empreinte.</p>
+        <div class="stats">
+          <div class="stat"><b>89</b><span>éléments lus</span></div>
+          <div class="stat"><b>6</b><span>points utiles</span></div>
+          <div class="stat"><b>5</b><span>décisions à prendre</span></div>
+          <div class="stat"><b>78</b><span>sans intérêt</span></div>
+        </div>
+      </section>
+
+      <!-- Skyrim -->
+      <div class="fam"><h2>Applis Skyrim</h2><span class="cnt">3 points</span></div>
+
+      <article class="pt">
+        <div class="ch"><span class="badge ac">Décision</span><span class="badge">mORTEX</span><span class="badge eff">Effort : gros</span><span class="badge eff">Risque : moyen</span><span class="when">Vortex · 8 déc.</span></div>
+        <div class="ct">Vortex 2.12.0 est sorti, mORTEX suit encore la 2.10.0-beta.2</div>
+        <dl class="kv">
+          <dt>Ce qui change</dt><dd>Les téléchargements interrompus reprennent enfin là où ils s'étaient arrêtés, au lieu de repartir de zéro. Les correctifs binaires des collections ne se perdent plus quand un déploiement passe avant eux. Le fichier <code>info.json</code> des extensions devient plus strict : chaque jeu doit déclarer <code>nexusGameId</code> ou <code>gameUid</code>.</dd>
+          <dt>Chez nous</dt><dd>mORTEX reprend le code de Vortex. Ses extensions de jeux (<code>mORTEX/extensions/games/</code>) devront respecter le nouveau schéma au moment de la fusion. La reprise des téléchargements profite aux gros fichiers des modlists.</dd>
+        </dl>
+        <a class="lk"><svg class="ic" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>github.com/Nexus-Mods/Vortex/releases/tag/v2.12.0</a>
+        <div class="dec"><span class="q">Fusionner Vortex 2.12 dans mORTEX ?</span><div class="seg"><button class="chip on" type="button">Appliquer</button><button class="chip" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
+      </article>
+
+      <article class="pt">
+        <div class="ch"><span class="badge ac">Décision</span><span class="badge">mABBAJACK</span><span class="badge">mDLSS</span><span class="badge eff">Effort : petit</span><span class="badge eff">Risque : faible</span><span class="when">Nexus Mods · 8 déc.</span></div>
+        <div class="ct">Bottled Shaders passe de 2.0.3 à 2.0.11 en onze jours</div>
+        <dl class="kv">
+          <dt>Ce qui change</dt><dd>Huit versions d'affilée, sans notes publiques dans la veille. Un rythme pareil cache souvent des changements dans les réglages ou les DLL fournies.</dd>
+          <dt>Chez nous</dt><dd>mABBAJACK branche le pont mDLSS sur les réglages de Bottled et écarte les DLL en double (<code>web/server/mackit/macPlan.ts</code>). Le minimum exigé reste 1.0.26, donc rien ne bloque, mais le pont n'a pas été essayé avec la 2.0.11.</dd>
+        </dl>
+        <div class="dec"><span class="q">Refaire l'essai du pont mDLSS avec Bottled 2.0.11 ?</span><div class="seg"><button class="chip on" type="button">Appliquer</button><button class="chip" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
+      </article>
+
+      <article class="pt">
+        <div class="ch"><span class="badge ac">Décision</span><span class="badge">Kit Skyrim</span><span class="badge eff">Effort : moyen</span><span class="badge eff">Risque : faible</span><span class="when">FX Steam Launcher · 6 déc.</span></div>
+        <div class="ct">FX Steam Launcher 1.10 : beaucoup moins de saccades dues aux shaders sous SteamOS</div>
+        <dl class="kv">
+          <dt>Ce qui change</dt><dd>SteamOS précompile les shaders des jeux installés quand rien ne tourne, garde un cache unique de 4 Go et rend la mémoire libérée à macOS. La 1.10.1 corrige les jeux DXMT qui restaient figés à la fermeture.</dd>
+          <dt>Chez nous</dt><dd>C'est la seule piste sérieuse à côté de CrossOver pour faire tourner Skyrim SE et ses mods sur Mac. Un essai dirait si elle mérite une place dans le kit et dans la doc de mABBAJACK.</dd>
+        </dl>
+        <div class="dec"><span class="q">Essayer Skyrim SE moddé dans FX Steam Launcher ?</span><div class="seg"><button class="chip" type="button">Appliquer</button><button class="chip on later" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
+      </article>
+
+      <!-- Toolkit -->
+      <div class="fam"><h2>DESKTOP MAC TOOLKIT et outils communs</h2><span class="cnt">3 points</span></div>
+
+      <article class="pt">
+        <div class="ch"><span class="badge ac">Décision</span><span class="badge">flux-image</span><span class="badge">fibo-image</span><span class="badge">video-locale</span><span class="badge">voix-locale</span><span class="badge eff">Effort : petit</span><span class="badge eff">Risque : faible</span><span class="when">Korben · 1er déc.</span></div>
+        <div class="ct">Un modèle MLX piégé peut lancer des commandes sur un Mac</div>
+        <dl class="kv">
+          <dt>Ce qui change</dt><dd>CertiK a caché dans un Qwen une porte dérobée qui ouvre la Calculatrice sous MLX-LM et reste invisible sur une carte Nvidia, avec le même fichier de poids.</dd>
+          <dt>Chez nous</dt><dd>Nos quatre commandes locales chargent des poids venus de Hugging Face. Elles viennent d'éditeurs connus, mais rien ne vérifie leur empreinte. Je propose d'enregistrer le <code>sha256</code> de chaque modèle installé et de refuser au lancement un fichier qui a changé.</dd>
+        </dl>
+        <div class="dec"><span class="q">Ajouter la vérification d'empreinte des modèles locaux ?</span><div class="seg"><button class="chip" type="button">Appliquer</button><button class="chip" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
+      </article>
+
+      <article class="pt">
+        <div class="ch"><span class="badge ac">Décision</span><span class="badge">wCLAUDE</span><span class="badge eff">Effort : petit</span><span class="badge eff">Risque : faible</span><span class="when">Veille · toute la semaine</span></div>
+        <div class="ct">La veille signale des changements qui n'en sont pas</div>
+        <dl class="kv">
+          <dt>Ce qui change</dt><dd>Les 11 alertes du fil Reddit de mABBAJACK ne portent que sur la date relative (« il y a 13 j ») et ne contiennent aucun nouveau commentaire. Les 3 alertes de MAGI-2 sur Hugging Face viennent des mentions « Updated ». Korben envoie 50 articles sans note, dont 2 utiles.</dd>
+          <dt>Chez nous</dt><dd>Ignorer les dates relatives dans <code>watch-core.js</code> et ajouter une note avec des mots-clés à Korben enlèverait environ 60 alertes par semaine.</dd>
+        </dl>
+        <div class="dec"><span class="q">Filtrer ces fausses alertes dans wCLAUDE ?</span><div class="seg"><button class="chip" type="button">Appliquer</button><button class="chip" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
+      </article>
+
+      <article class="pt">
+        <div class="ch"><span class="badge">Pour info</span><span class="badge">regard-video</span><span class="when">Vision IA · 4 déc.</span></div>
+        <div class="ct">Qwen 4 lit les vidéos et tourne en local</div>
+        <dl class="kv">
+          <dt>Ce qui change</dt><dd>Qwen 4 comprend les images et les vidéos et vise les ordinateurs personnels. Aucun portage MLX n'est annoncé pour l'instant.</dd>
+          <dt>Chez nous</dt><dd>Le contrôle des plans IA passe par Gemini (<code>regard-video</code>). Une version MLX de Qwen 4 permettrait de le faire en local et gratuitement. Je le surveille et le remonterai dès qu'un portage sort.</dd>
+        </dl>
+      </article>
+
+      <!-- Clients -->
+      <div class="fam"><h2>Applis clients</h2><span class="cnt">0 point</span></div>
+      <div class="none">Rien dans la veille de cette semaine ne touche les applis clients.</div>
+
+      <!-- Sans action -->
+      <details class="quiet">
+        <summary><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>Lu, sans action pour nous · 5 points</summary>
+        <ul>
+          <li>Anthropic décale le préentraînement du prochain Claude à janvier. Rien ne change pour les modèles actuels.</li>
+          <li>Edge0 publie les poids de ses modèles 120B et 145B (environ 90 Go). Aucun portage MLX à ce jour, l'essai prévu attend.</li>
+          <li>SkyUI passe en 6.12. mABBAJACK le cite seulement dans sa démo, sans contrôle de version.</li>
+          <li>Kapitsa fait tourner Claude Code sur un modèle local. Son serveur écoute tout le réseau par défaut, sans clé.</li>
+          <li>Chrome refusera les autorités de certificat en P-256 à partir du 15 mars 2027.</li>
+        </ul>
+      </details>
+
+      <div class="foot">
+        <div class="prog"><b>2 / 5</b> décisions prises · tes réponses sont lues par l'agent à sa prochaine connexion<div class="bar"><i></i></div></div>
+        <button class="sc-btn sc-btn--primary caps" type="button">Enregistrer mes réponses</button>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

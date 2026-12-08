@@ -1,0 +1,72 @@
+// wCLAUDE — Rapports de veille : validation et mise en forme, sans Electron (testable).
+// L'agent connecté rédige le rapport ; wCLAUDE le range, l'affiche et recueille les décisions de l'utilisateur.
+const FAMILIES = ['skyrim', 'toolkit', 'clients', 'other'];
+const ANSWERS = ['yes', 'later', 'no'];
+const LIMITS = { title: 90, summary: 300, label: 24, detail: 240, details: 3, decisions: 12, infos: 12, quiet: 30, quietItem: 200 };
+
+const str = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+function link(v) {
+  if (!v || typeof v !== 'object') return null;
+  const url = str(v.url, 2000);
+  if (!/^https?:\/\//i.test(url)) return null;
+  return { url, label: str(v.label, 120) || url };
+}
+
+function topic(v, i, kind) {
+  if (!v || typeof v !== 'object') throw new Error(`${kind}[${i}] must be an object`);
+  const title = str(v.title, LIMITS.title);
+  if (!title) throw new Error(`${kind}[${i}].title is required`);
+  const family = FAMILIES.includes(v.family) ? v.family : 'other';
+  const out = {
+    id: str(v.id, 40) || `${kind === 'decisions' ? 'd' : 'i'}${i + 1}`,
+    title,
+    family,
+    label: str(v.label, LIMITS.label),
+    details: (Array.isArray(v.details) ? v.details : []).map((d) => str(d, LIMITS.detail)).filter(Boolean).slice(0, LIMITS.details),
+    link: link(v.link),
+  };
+  if (kind === 'decisions') {
+    const e = Number(v.effort);
+    out.effort = e >= 1 && e <= 3 ? Math.round(e) : 2;
+    out.answer = null;
+    out.applied = null;
+  }
+  return out;
+}
+
+/** Contrôle et nettoie un rapport envoyé par l'agent. Lève une erreur lisible si l'essentiel manque. */
+function normalize(input = {}) {
+  const summary = str(input.summary, LIMITS.summary);
+  if (!summary) throw new Error('summary is required (one short sentence)');
+  const decisions = (Array.isArray(input.decisions) ? input.decisions : []).slice(0, LIMITS.decisions).map((d, i) => topic(d, i, 'decisions'));
+  const infos = (Array.isArray(input.infos) ? input.infos : []).slice(0, LIMITS.infos).map((d, i) => topic(d, i, 'infos'));
+  const ids = new Set();
+  for (const d of decisions) {
+    if (ids.has(d.id)) d.id = `${d.id}-${ids.size + 1}`;
+    ids.add(d.id);
+  }
+  return {
+    title: str(input.title, LIMITS.title),
+    summary,
+    agent: str(input.agent, 60),
+    itemsRead: Math.max(0, Math.round(Number(input.items_read ?? input.itemsRead) || 0)),
+    decisions,
+    infos,
+    quiet: (Array.isArray(input.quiet) ? input.quiet : []).map((q) => str(q, LIMITS.quietItem)).filter(Boolean).slice(0, LIMITS.quiet),
+  };
+}
+
+const answered = (r) => r.decisions.filter((d) => d.answer).length;
+/** Un rapport attend l'utilisateur tant que ses réponses ne sont pas envoyées et qu'il a des décisions. */
+const waiting = (r) => !r.submittedAt && r.decisions.length > 0;
+
+/** Faut-il un nouveau rapport ? Demande explicite, ou aucun depuis 7 jours alors que la veille a du nouveau. */
+function due({ last, unread, requested, now = Date.now() }) {
+  if (requested) return 'requested';
+  if (!unread) return '';
+  if (!last) return 'first';
+  return now - last >= 7 * 24 * 3600 * 1000 ? 'weekly' : '';
+}
+
+module.exports = { FAMILIES, ANSWERS, LIMITS, normalize, answered, waiting, due };

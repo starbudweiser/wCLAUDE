@@ -13,6 +13,7 @@ const youtube = require('./lib/youtube');
 const presence = require('./lib/presence');
 const autostart = require('./lib/autostart');
 const watch = require('./lib/watch');
+const reports = require('./lib/reports');
 const mdown = require('./lib/mdown');
 const browserImport = require('./lib/browserimport');
 const pkg = require('../package.json');
@@ -558,11 +559,13 @@ function notifyWatch(fresh) {
   } catch { /* notifications refusées */ }
 }
 
-watch.onChange(() => {
+function watchChanged() {
   presence.setBadge(watch.unreadCount() > 0);
   pushState();
   for (const tab of tabs) if (!tab.wc.isDestroyed() && isWatch(urlOf(tab))) tab.wc.send('watch:changed');
-});
+}
+watch.onChange(watchChanged);
+reports.onChange(watchChanged);
 
 /** Les canaux watch:* ne répondent qu'à la page interne Veille. */
 function watchHandle(channel, fn) {
@@ -580,6 +583,10 @@ watchHandle('watch:enable', (p) => watch.setEnabled(p.id, p.enabled));
 watchHandle('watch:read', (p) => watch.markRead(p.ids));
 watchHandle('watch:readSource', (p) => watch.markSourceRead(p.id));
 watchHandle('watch:check', safe((p) => watch.checkNow(p.id)));
+watchHandle('watch:reports', () => reports.snapshot());
+watchHandle('watch:answer', safe((p) => reports.answer(p.id, p.decision, p.answer)));
+watchHandle('watch:submit', safe((p) => reports.submit(p.id)));
+watchHandle('watch:requestReport', () => reports.request());
 watchHandle('watch:open', (p) => { if (/^https?:/.test(String(p.url || ''))) createTab(p.url); return true; });
 
 // ---------- fenêtres secondaires (À propos, Réglages, mise à jour, Trousseau) ----------
@@ -1112,6 +1119,9 @@ const routes = {
   'POST /watch/add': (b) => watch.add(b),
   'POST /watch/check': (b) => watch.checkNow(b.id, { wait: b.wait !== false }),
   'POST /watch/read': (b) => ({ marked: watch.markRead(b.ids) }),
+  'GET /watch/reports': () => ({ ...reports.snapshot(), due: reports.due(watch.unreadCount()), lang: i18n.lang }),
+  'POST /watch/reports/save': (b) => reports.save(b.report || {}, { agent: b.agent }),
+  'POST /watch/reports/applied': (b) => ({ marked: reports.markApplied(b.id, b.applied) }),
   'POST /activity': (b) => {
     const key = 'act.' + String(b.action || '');
     agent.label = i18n.strings[key] ? t(key) : String(b.action || '').slice(0, 40);

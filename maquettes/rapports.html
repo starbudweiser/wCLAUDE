@@ -477,64 +477,76 @@ body { background: var(--bg); user-select: none; }
 
 </style>
 <style>
-/* Maquette de l'onglet Rapports : reprend watch.css tel quel, ajoute seulement ce qui est propre au rapport. */
+/* Maquette v2 : rapport allégé. Une ligne par sujet, le détail se déplie. Pastels Socle (Flat Round). */
 body { overflow: auto; }
 html, body { height: auto; min-height: 100%; }
 #app { height: 100vh; }
-.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .row .ic { color: var(--text-muted); }
-.row.on .ic { color: var(--text-strong); }
 .sub { padding-left: 30px; font-size: 12px; }
 .sub b { font-weight: 500; }
 .row.sub.on b { font-weight: 700; }
 
-#main { max-width: none; }
-.rp { max-width: 860px; display: flex; flex-direction: column; gap: var(--space-3); }
-.meta { color: var(--text-subtle); font: 12px/16px var(--font-mono); display: flex; gap: var(--space-3); flex-wrap: wrap; }
-.meta .ag { color: var(--accent-text); }
+#main { padding: var(--space-6) var(--space-6) 0; }
+.rp { max-width: 760px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; gap: var(--space-5); }
 
-.sum { background: var(--surface); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
-.sum p { margin: 0; color: var(--text); line-height: 1.6; font-size: 14px; user-select: text; }
-.stats { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.stat { background: var(--bg-sunken); border-radius: var(--radius); padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: 2px; min-width: 120px; }
-.stat b { font: 700 17px/22px var(--font-mono); color: var(--text-strong); }
-.stat span { color: var(--text-subtle); font-size: 12px; }
+/* en-tête : une phrase, pas plus */
+.hero { display: flex; flex-direction: column; gap: var(--space-2); }
+.hero .when { margin: 0; font: 12px/16px var(--font-mono); color: var(--text-subtle); }
+.hero h1 { margin: 0; font: 700 22px/30px var(--font-sans); color: var(--text-strong); letter-spacing: .01em; }
+.hero p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-muted); }
+.hero p b { color: var(--text); font-weight: 600; }
 
-.fam { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-4) 0 0; }
-.fam h2 { margin: 0; font: 700 13px/18px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-strong); }
-.fam .cnt { color: var(--text-subtle); font: 12px/16px var(--font-mono); }
+/* pilules de famille (pilule sombre + texte pastel) */
+.fam { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px; font: 600 11.5px/1 var(--font-sans); letter-spacing: .02em; white-space: nowrap; flex: none; }
+.f-sky { background: #49361b; color: #ffcf84; }
+.f-kit { background: #203a41; color: #98d8e3; }
+.f-cli { background: #3d2849; color: #dfacf8; }
 
-.pt { background: var(--surface); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
-.pt .ct { font-size: 14px; }
-.pt .ch .badge.eff { color: var(--text-muted); }
-.kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px var(--space-3); line-height: 1.55; user-select: text; }
-.kv dt { color: var(--text-subtle); font-size: 12px; padding-top: 1px; }
-.kv dd { margin: 0; color: var(--text); }
-.kv code { font: 12px/17px var(--font-mono); color: var(--accent-text); background: var(--bg-sunken); padding: 1px 5px; border-radius: 4px; }
-.lk { color: var(--text-subtle); font: 12px/16px var(--font-mono); display: inline-flex; align-items: center; gap: 4px; }
-.lk .ic { width: 12px; height: 12px; }
+/* titres de section */
+.sh { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: calc(var(--space-2) * -1); }
+.sh h2 { margin: 0; font: 600 13px/18px var(--font-sans); color: var(--text-muted); }
+.sh span { font: 12px/16px var(--font-mono); color: var(--text-subtle); }
 
-.dec { border-top: 1px solid var(--border); margin-top: var(--space-1); padding-top: var(--space-3); display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
-.dec .q { flex: 1; min-width: 220px; color: var(--text-strong); font-weight: 700; }
-.dec .seg .chip { height: 30px; }
-.dec .seg .chip.on.later { background: var(--control-hover); color: var(--text-strong); }
-.dec .seg .chip.on.skip { background: var(--control-hover); color: var(--text-muted); }
-.dec textarea { flex-basis: 100%; }
+/* liste de sujets */
+.list { display: flex; flex-direction: column; gap: 6px; }
+.it2 { background: var(--surface); border-radius: 12px; }
+.it2 .line { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: 0 var(--space-3) 0 var(--space-4); }
+.it2 .t { flex: 1; min-width: 0; font: 500 15px/20px var(--font-sans); color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eff { display: inline-flex; gap: 3px; flex: none; }
+.eff i { width: 6px; height: 6px; border-radius: 3px; background: var(--control-strong); }
+.eff i.on { background: var(--text-muted); }
+.chev { color: var(--text-subtle); transition: transform .15s; }
+.it2.open .chev { transform: rotate(90deg); }
 
-.none { color: var(--text-subtle); background: var(--surface); border-radius: var(--radius); padding: var(--space-3) var(--space-4); }
+/* réponse : trois boutons courts */
+.ans { display: inline-flex; gap: 4px; flex: none; background: var(--bg-sunken); border-radius: 10px; padding: 3px; }
+.ans button { height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--text-muted); font: 500 13px/1 var(--font-sans); cursor: default; }
+.ans button:hover { background: var(--surface-hover); color: var(--text); }
+.ans button.yes { background: #84c2ff; color: #043b73; font-weight: 600; }
+.ans button.later { background: var(--control); color: var(--text); }
+.ans button.no { background: var(--control); color: var(--text-muted); }
 
-details.quiet { background: var(--surface); border-radius: var(--radius); }
-details.quiet summary { list-style: none; padding: 0 var(--space-4); min-height: 42px; display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); cursor: default; }
-details.quiet summary::-webkit-details-marker { display: none; }
-details.quiet summary .ic { transition: transform .15s; }
-details.quiet[open] summary .ic { transform: rotate(90deg); }
-details.quiet ul { margin: 0; padding: 0 var(--space-4) var(--space-3) 40px; color: var(--text-muted); line-height: 1.7; user-select: text; }
+/* détail déplié : deux lignes courtes */
+.more { padding: 0 var(--space-4) var(--space-4) 40px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+.more p { margin: 0; }
+.more code { font: 12px/17px var(--font-mono); color: var(--accent-text); }
+.more a { color: var(--text-subtle); font: 12px/16px var(--font-mono); display: inline-flex; gap: 4px; align-items: center; }
+.more a .ic { width: 12px; height: 12px; }
 
-.foot { position: sticky; bottom: calc(var(--space-4) * -1); margin: var(--space-2) 0 calc(var(--space-4) * -1); background: var(--surface-raised); border-top: 1px solid var(--border); padding: var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-3); border-radius: var(--radius) var(--radius) 0 0; }
-.foot .prog { flex: 1; color: var(--text-muted); }
-.foot .prog b { color: var(--text-strong); font-family: var(--font-mono); }
-.bar { height: 4px; background: var(--bg-sunken); border-radius: 2px; margin-top: 6px; overflow: hidden; max-width: 260px; }
-.bar i { display: block; height: 100%; width: 40%; background: var(--accent-text); }
+.info .line { min-height: 48px; }
+.info .t { font-weight: 400; font-size: 14px; color: var(--text); }
+
+.calm { display: flex; align-items: center; gap: var(--space-3); color: var(--text-subtle); font-size: 14px; padding: 0 var(--space-1); }
+
+/* barre du bas */
+.foot { position: sticky; bottom: 0; margin: auto calc(var(--space-6) * -1) 0; padding: var(--space-3) var(--space-6); background: var(--surface-raised); border-top: 1px solid var(--border); display: flex; justify-content: center; }
+.foot > div { max-width: 760px; width: 100%; display: flex; align-items: center; gap: var(--space-3); }
+.foot .prog { flex: 1; color: var(--text-muted); font-size: 13px; }
+.dots { display: inline-flex; gap: 5px; margin-right: 8px; vertical-align: middle; }
+.dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--control-strong); }
+.dots i.on { background: #84c2ff; }
+.pbtn { height: 34px; padding: 0 16px; border: 0; border-radius: 10px; background: #84c2ff; color: #043b73; font: 600 13px/1 var(--font-sans); cursor: default; }
 </style>
 </head>
 <body>
@@ -574,114 +586,84 @@ details.quiet ul { margin: 0; padding: 0 var(--space-4) var(--space-3) 40px; col
   </aside>
 
   <main id="main">
-    <div id="head">
-      <h1>Rapport de veille · semaine du 1er décembre</h1>
-      <div id="headActions">
-        <button class="sc-btn sc-btn--secondary caps" type="button">Ouvrir les sources</button>
-        <button class="sc-btn sc-btn--secondary caps" type="button">Demander un nouveau rapport</button>
-      </div>
-    </div>
-
     <div class="rp">
-      <div class="meta"><span>Lundi 8 décembre · 11:34</span><span>Rédigé par <span class="ag">Claude Code</span></span><span>89 éléments lus, du 28 novembre au 8 décembre</span></div>
+      <header class="hero">
+        <p class="when">Lundi 8 décembre · rédigé par Claude Code · 89 nouveautés lues</p>
+        <h1>Semaine du 1er décembre</h1>
+        <p><b>5 décisions</b> à prendre, surtout pour le kit Skyrim. Rien pour les applis clients.</p>
+      </header>
 
-      <section class="sum">
-        <p>Semaine calme pour les applis clients, chargée pour le kit Skyrim. mORTEX a deux versions de retard sur Vortex, dont une correction des téléchargements interrompus qui touche aussi mABBAJACK. Bottled Shaders a sorti huit versions en onze jours : le pont mDLSS mérite un nouvel essai.</p>
-        <p>Côté IA locale, une démonstration montre qu'un modèle MLX piégé peut lancer des commandes sur un Mac. Nos commandes locales chargent des poids téléchargés : je propose d'en vérifier l'empreinte.</p>
-        <div class="stats">
-          <div class="stat"><b>89</b><span>éléments lus</span></div>
-          <div class="stat"><b>6</b><span>points utiles</span></div>
-          <div class="stat"><b>5</b><span>décisions à prendre</span></div>
-          <div class="stat"><b>78</b><span>sans intérêt</span></div>
+      <div class="sh"><h2>À décider</h2><span>5</span></div>
+      <div class="list">
+        <div class="it2 open">
+          <div class="line">
+            <svg class="ic chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            <span class="t">Passer mORTEX à Vortex 2.12</span>
+            <span class="fam f-sky">Skyrim</span>
+            <span class="eff" title="Effort : gros"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+            <span class="ans"><button class="yes" type="button">Oui</button><button type="button">Plus tard</button><button type="button">Non</button></span>
+          </div>
+          <div class="more">
+            <p>Les téléchargements coupés reprennent enfin où ils s'étaient arrêtés.</p>
+            <p>Les extensions de jeux devront suivre le nouveau schéma de <code>info.json</code>.</p>
+            <a><svg class="ic" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Vortex 2.12.0, notes de version</a>
+          </div>
         </div>
-      </section>
-
-      <!-- Skyrim -->
-      <div class="fam"><h2>Applis Skyrim</h2><span class="cnt">3 points</span></div>
-
-      <article class="pt">
-        <div class="ch"><span class="badge ac">Décision</span><span class="badge">mORTEX</span><span class="badge eff">Effort : gros</span><span class="badge eff">Risque : moyen</span><span class="when">Vortex · 8 déc.</span></div>
-        <div class="ct">Vortex 2.12.0 est sorti, mORTEX suit encore la 2.10.0-beta.2</div>
-        <dl class="kv">
-          <dt>Ce qui change</dt><dd>Les téléchargements interrompus reprennent enfin là où ils s'étaient arrêtés, au lieu de repartir de zéro. Les correctifs binaires des collections ne se perdent plus quand un déploiement passe avant eux. Le fichier <code>info.json</code> des extensions devient plus strict : chaque jeu doit déclarer <code>nexusGameId</code> ou <code>gameUid</code>.</dd>
-          <dt>Chez nous</dt><dd>mORTEX reprend le code de Vortex. Ses extensions de jeux (<code>mORTEX/extensions/games/</code>) devront respecter le nouveau schéma au moment de la fusion. La reprise des téléchargements profite aux gros fichiers des modlists.</dd>
-        </dl>
-        <a class="lk"><svg class="ic" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>github.com/Nexus-Mods/Vortex/releases/tag/v2.12.0</a>
-        <div class="dec"><span class="q">Fusionner Vortex 2.12 dans mORTEX ?</span><div class="seg"><button class="chip on" type="button">Appliquer</button><button class="chip" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
-      </article>
-
-      <article class="pt">
-        <div class="ch"><span class="badge ac">Décision</span><span class="badge">mABBAJACK</span><span class="badge">mDLSS</span><span class="badge eff">Effort : petit</span><span class="badge eff">Risque : faible</span><span class="when">Nexus Mods · 8 déc.</span></div>
-        <div class="ct">Bottled Shaders passe de 2.0.3 à 2.0.11 en onze jours</div>
-        <dl class="kv">
-          <dt>Ce qui change</dt><dd>Huit versions d'affilée, sans notes publiques dans la veille. Un rythme pareil cache souvent des changements dans les réglages ou les DLL fournies.</dd>
-          <dt>Chez nous</dt><dd>mABBAJACK branche le pont mDLSS sur les réglages de Bottled et écarte les DLL en double (<code>web/server/mackit/macPlan.ts</code>). Le minimum exigé reste 1.0.26, donc rien ne bloque, mais le pont n'a pas été essayé avec la 2.0.11.</dd>
-        </dl>
-        <div class="dec"><span class="q">Refaire l'essai du pont mDLSS avec Bottled 2.0.11 ?</span><div class="seg"><button class="chip on" type="button">Appliquer</button><button class="chip" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
-      </article>
-
-      <article class="pt">
-        <div class="ch"><span class="badge ac">Décision</span><span class="badge">Kit Skyrim</span><span class="badge eff">Effort : moyen</span><span class="badge eff">Risque : faible</span><span class="when">FX Steam Launcher · 6 déc.</span></div>
-        <div class="ct">FX Steam Launcher 1.10 : beaucoup moins de saccades dues aux shaders sous SteamOS</div>
-        <dl class="kv">
-          <dt>Ce qui change</dt><dd>SteamOS précompile les shaders des jeux installés quand rien ne tourne, garde un cache unique de 4 Go et rend la mémoire libérée à macOS. La 1.10.1 corrige les jeux DXMT qui restaient figés à la fermeture.</dd>
-          <dt>Chez nous</dt><dd>C'est la seule piste sérieuse à côté de CrossOver pour faire tourner Skyrim SE et ses mods sur Mac. Un essai dirait si elle mérite une place dans le kit et dans la doc de mABBAJACK.</dd>
-        </dl>
-        <div class="dec"><span class="q">Essayer Skyrim SE moddé dans FX Steam Launcher ?</span><div class="seg"><button class="chip" type="button">Appliquer</button><button class="chip on later" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
-      </article>
-
-      <!-- Toolkit -->
-      <div class="fam"><h2>DESKTOP MAC TOOLKIT et outils communs</h2><span class="cnt">3 points</span></div>
-
-      <article class="pt">
-        <div class="ch"><span class="badge ac">Décision</span><span class="badge">flux-image</span><span class="badge">fibo-image</span><span class="badge">video-locale</span><span class="badge">voix-locale</span><span class="badge eff">Effort : petit</span><span class="badge eff">Risque : faible</span><span class="when">Korben · 1er déc.</span></div>
-        <div class="ct">Un modèle MLX piégé peut lancer des commandes sur un Mac</div>
-        <dl class="kv">
-          <dt>Ce qui change</dt><dd>CertiK a caché dans un Qwen une porte dérobée qui ouvre la Calculatrice sous MLX-LM et reste invisible sur une carte Nvidia, avec le même fichier de poids.</dd>
-          <dt>Chez nous</dt><dd>Nos quatre commandes locales chargent des poids venus de Hugging Face. Elles viennent d'éditeurs connus, mais rien ne vérifie leur empreinte. Je propose d'enregistrer le <code>sha256</code> de chaque modèle installé et de refuser au lancement un fichier qui a changé.</dd>
-        </dl>
-        <div class="dec"><span class="q">Ajouter la vérification d'empreinte des modèles locaux ?</span><div class="seg"><button class="chip" type="button">Appliquer</button><button class="chip" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
-      </article>
-
-      <article class="pt">
-        <div class="ch"><span class="badge ac">Décision</span><span class="badge">wCLAUDE</span><span class="badge eff">Effort : petit</span><span class="badge eff">Risque : faible</span><span class="when">Veille · toute la semaine</span></div>
-        <div class="ct">La veille signale des changements qui n'en sont pas</div>
-        <dl class="kv">
-          <dt>Ce qui change</dt><dd>Les 11 alertes du fil Reddit de mABBAJACK ne portent que sur la date relative (« il y a 13 j ») et ne contiennent aucun nouveau commentaire. Les 3 alertes de MAGI-2 sur Hugging Face viennent des mentions « Updated ». Korben envoie 50 articles sans note, dont 2 utiles.</dd>
-          <dt>Chez nous</dt><dd>Ignorer les dates relatives dans <code>watch-core.js</code> et ajouter une note avec des mots-clés à Korben enlèverait environ 60 alertes par semaine.</dd>
-        </dl>
-        <div class="dec"><span class="q">Filtrer ces fausses alertes dans wCLAUDE ?</span><div class="seg"><button class="chip" type="button">Appliquer</button><button class="chip" type="button">Plus tard</button><button class="chip" type="button">Ignorer</button></div></div>
-      </article>
-
-      <article class="pt">
-        <div class="ch"><span class="badge">Pour info</span><span class="badge">regard-video</span><span class="when">Vision IA · 4 déc.</span></div>
-        <div class="ct">Qwen 4 lit les vidéos et tourne en local</div>
-        <dl class="kv">
-          <dt>Ce qui change</dt><dd>Qwen 4 comprend les images et les vidéos et vise les ordinateurs personnels. Aucun portage MLX n'est annoncé pour l'instant.</dd>
-          <dt>Chez nous</dt><dd>Le contrôle des plans IA passe par Gemini (<code>regard-video</code>). Une version MLX de Qwen 4 permettrait de le faire en local et gratuitement. Je le surveille et le remonterai dès qu'un portage sort.</dd>
-        </dl>
-      </article>
-
-      <!-- Clients -->
-      <div class="fam"><h2>Applis clients</h2><span class="cnt">0 point</span></div>
-      <div class="none">Rien dans la veille de cette semaine ne touche les applis clients.</div>
-
-      <!-- Sans action -->
-      <details class="quiet">
-        <summary><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>Lu, sans action pour nous · 5 points</summary>
-        <ul>
-          <li>Anthropic décale le préentraînement du prochain Claude à janvier. Rien ne change pour les modèles actuels.</li>
-          <li>Edge0 publie les poids de ses modèles 120B et 145B (environ 90 Go). Aucun portage MLX à ce jour, l'essai prévu attend.</li>
-          <li>SkyUI passe en 6.12. mABBAJACK le cite seulement dans sa démo, sans contrôle de version.</li>
-          <li>Kapitsa fait tourner Claude Code sur un modèle local. Son serveur écoute tout le réseau par défaut, sans clé.</li>
-          <li>Chrome refusera les autorités de certificat en P-256 à partir du 15 mars 2027.</li>
-        </ul>
-      </details>
-
-      <div class="foot">
-        <div class="prog"><b>2 / 5</b> décisions prises · tes réponses sont lues par l'agent à sa prochaine connexion<div class="bar"><i></i></div></div>
-        <button class="sc-btn sc-btn--primary caps" type="button">Enregistrer mes réponses</button>
+        <div class="it2">
+          <div class="line">
+            <svg class="ic chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            <span class="t">Retester mDLSS avec Bottled Shaders 2.0.11</span>
+            <span class="fam f-sky">Skyrim</span>
+            <span class="eff" title="Effort : petit"><i class="on"></i><i></i><i></i></span>
+            <span class="ans"><button class="yes" type="button">Oui</button><button type="button">Plus tard</button><button type="button">Non</button></span>
+          </div>
+        </div>
+        <div class="it2">
+          <div class="line">
+            <svg class="ic chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            <span class="t">Essayer Skyrim dans FX Steam Launcher</span>
+            <span class="fam f-sky">Skyrim</span>
+            <span class="eff" title="Effort : moyen"><i class="on"></i><i class="on"></i><i></i></span>
+            <span class="ans"><button type="button">Oui</button><button class="later" type="button">Plus tard</button><button type="button">Non</button></span>
+          </div>
+        </div>
+        <div class="it2">
+          <div class="line">
+            <svg class="ic chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            <span class="t">Vérifier l'empreinte des modèles IA locaux</span>
+            <span class="fam f-kit">Outils</span>
+            <span class="eff" title="Effort : petit"><i class="on"></i><i></i><i></i></span>
+            <span class="ans"><button type="button">Oui</button><button type="button">Plus tard</button><button type="button">Non</button></span>
+          </div>
+        </div>
+        <div class="it2">
+          <div class="line">
+            <svg class="ic chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            <span class="t">Couper les fausses alertes de la veille</span>
+            <span class="fam f-kit">wCLAUDE</span>
+            <span class="eff" title="Effort : petit"><i class="on"></i><i></i><i></i></span>
+            <span class="ans"><button type="button">Oui</button><button type="button">Plus tard</button><button type="button">Non</button></span>
+          </div>
+        </div>
       </div>
+
+      <div class="sh"><h2>Bon à savoir</h2><span>1</span></div>
+      <div class="list">
+        <div class="it2 info">
+          <div class="line">
+            <svg class="ic chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            <span class="t">Qwen 4 analyse les vidéos en local : à suivre pour remplacer Gemini</span>
+            <span class="fam f-kit">Outils</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calm"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>5 autres sujets lus, rien à faire · <span style="color:var(--accent-text)">voir</span></div>
+
+      <div class="foot"><div>
+        <span class="prog"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>3 réponses sur 5</span>
+        <button class="pbtn" type="button">Enregistrer</button>
+      </div></div>
     </div>
   </main>
 </div>

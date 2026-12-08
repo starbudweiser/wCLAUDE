@@ -7,12 +7,18 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const brand = (s) => esc(s).replace(/wCLAUDE/g, '<span class="w">w</span>CLAUDE');
 
 let snap = null;
+let reps = null; // rapports de veille écrits par l'agent
+let openTopics = new Set(); // sujets dépliés du rapport affiché
+let shownReport = null;
+let showQuiet = false;
 let selected = 'all'; // 'all' ou id de source
 let expanded = null; // id de l'élément déplié
 let editing = null; // source en cours de modification
 let testToken = null;
 
 const fmtTime = (ms) => new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+const fmtLong = (ms) => new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(ms));
+const fmtDate = (ms) => new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(new Date(ms));
 const fmtDay = (ms) => new Intl.DateTimeFormat(lang, { day: '2-digit', month: '2-digit' }).format(new Date(ms));
 const when = (ms) => {
   if (!ms) return '–';
@@ -39,7 +45,8 @@ function renderSide() {
     groups.get(g).push(s);
   }
   const keys = [...groups.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b, lang)));
-  let html = `<button class="row${selected === 'all' ? ' on' : ''}" data-id="all" type="button"><b>${esc(t('watch.all'))}</b>${snap.unread ? `<span class="n">${snap.unread}</span>` : ''}</button>`;
+  let html = reportRows();
+  html += `<button class="row${selected === 'all' ? ' on' : ''}" data-id="all" type="button"><b>${esc(t('watch.all'))}</b>${snap.unread ? `<span class="n">${snap.unread}</span>` : ''}</button>`;
   for (const g of keys) {
     if (keys.length > 1 || g) html += `<div class="gh">${esc(g || t('watch.noGroup'))}</div>`;
     for (const s of groups.get(g)) {
@@ -54,8 +61,12 @@ function renderSide() {
 }
 
 function renderMain() {
+  const rmode = selected.startsWith('report');
+  $('main').classList.toggle('rpmode', rmode);
+  $('head').hidden = rmode;
+  if (rmode) { $('sourceInfo').hidden = true; renderReport(); return; }
   const src = selected === 'all' ? null : snap.sources.find((s) => s.id === selected);
-  if (selected !== 'all' && !src) selected = 'all';
+  if (selected !== 'all' && !src) { selected = 'all'; }
   const actions = $('headActions');
   if (!snap.sources.length) {
     $('headTitle').textContent = '';
@@ -143,9 +154,89 @@ function cardHtml(it, showSource) {
   </div>`;
 }
 
+// ---------- rapports de veille ----------
+const REPORT_ROWS = 4;
+function reportRows() {
+  const list = (reps && reps.reports) || [];
+  const on = selected.startsWith('report');
+  let html = `<button class="row${selected === 'reports' && !list.length ? ' on' : ''}" data-id="reports" type="button">${icon('report')}<b>${esc(t('watch.reports'))}</b>${reps && reps.waiting ? `<span class="n">${reps.waiting}</span>` : ''}</button>`;
+  if (on || list.length) {
+    list.slice(0, REPORT_ROWS).forEach((r, i) => {
+      const id = `report:${r.id}`;
+      html += `<button class="row sub${selected === id || (selected === 'reports' && i === 0) ? ' on' : ''}" data-id="${id}" type="button"><b>${esc(reportTitle(r))}</b>${r.waiting ? '<span class="dot new"></span>' : ''}</button>`;
+    });
+  }
+  return html;
+}
+const reportTitle = (r) => r.title || t('rep.title', { date: fmtDate(r.createdAt) });
+const FAM = { skyrim: 'f-sky', toolkit: 'f-kit', clients: 'f-cli', other: 'f-oth' };
+const pill = (x) => `<span class="fam ${FAM[x.family] || 'f-oth'}">${esc(x.label || t('rep.fam.' + x.family))}</span>`;
+
+function renderReport() {
+  const list = reps.reports;
+  let r = selected === 'reports' ? list[0] : list.find((x) => `report:${x.id}` === selected);
+  if (!r && selected !== 'reports') { selected = 'reports'; r = list[0]; }
+  if (!r) {
+    shownReport = null;
+    const req = reps.requestedAt
+      ? `<p class="req">${icon('check')}<span>${esc(t('rep.requested'))}</span></p>`
+      : `<button class="sc-btn sc-btn--secondary" type="button" data-act="requestReport">${icon('report')}<span>${esc(t('rep.request'))}</span></button>`;
+    $('list').innerHTML = `<div class="rp"><div class="empty"><h2>${esc(t('rep.emptyTitle'))}</h2><p>${esc(t('rep.emptyText'))}</p>${req}</div></div>`;
+    return;
+  }
+  if (shownReport !== r.id) {
+    shownReport = r.id;
+    openTopics = new Set(r.decisions.length && !r.decisions[0].answer ? [`d:${r.decisions[0].id}`] : []);
+    showQuiet = false;
+  }
+  const meta = r.agent ? t('rep.meta', { date: fmtLong(r.createdAt), agent: r.agent, count: r.itemsRead }) : t('rep.metaNoAgent', { date: fmtLong(r.createdAt), count: r.itemsRead });
+  let html = `<header class="hero"><p class="when">${esc(meta)}</p><h1>${esc(reportTitle(r))}</h1><p>${esc(r.summary)}</p></header>`;
+  if (r.decisions.length) {
+    html += `<div class="sh"><h2>${esc(t('rep.decide'))}</h2><span>${r.decisions.length}</span></div><div class="tlist">`;
+    html += r.decisions.map((d) => topicHtml(d, 'd')).join('') + '</div>';
+  }
+  if (r.infos.length) {
+    html += `<div class="sh"><h2>${esc(t('rep.infos'))}</h2><span>${r.infos.length}</span></div><div class="tlist">`;
+    html += r.infos.map((d) => topicHtml(d, 'i')).join('') + '</div>';
+  }
+  if (r.quiet.length) {
+    html += `<div class="calm">${icon('check')}<span>${esc(t(r.quiet.length === 1 ? 'rep.quietOne' : 'rep.quiet', { count: r.quiet.length }))}</span><button class="lnk" type="button" data-act="quiet">${esc(t(showQuiet ? 'rep.hide' : 'rep.show'))}</button></div>`;
+    if (showQuiet) html += `<ul class="qlist">${r.quiet.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>`;
+  }
+  if (r.decisions.length) {
+    const n = r.answered;
+    const dots = r.decisions.map((d) => `<i class="${d.answer ? 'on' : ''}"></i>`).join('');
+    const right = r.submittedAt
+      ? `<span class="sent">${icon('check')}${esc(t('rep.sent', { date: fmtDate(r.submittedAt) }))}</span>`
+      : `<button class="pbtn" type="button" data-act="submit" ${n ? '' : 'disabled'}>${esc(t('rep.send'))}</button>`;
+    html += `<div class="rfoot"><div><span class="prog"><span class="dots">${dots}</span>${esc(t(n === 1 ? 'rep.progressOne' : 'rep.progress', { count: n, total: r.decisions.length }))}</span>${right}</div></div>`;
+  }
+  $('list').innerHTML = `<div class="rp">${html}</div>`;
+}
+
+function topicHtml(d, kind) {
+  const key = `${kind}:${d.id}`;
+  const open = openTopics.has(key);
+  const canOpen = d.details.length || d.link;
+  const eff = kind === 'd' ? `<span class="eff" title="${esc(t('rep.effort' + d.effort))}">${[1, 2, 3].map((n) => `<i class="${n <= d.effort ? 'on' : ''}"></i>`).join('')}</span>` : '';
+  const ans = kind === 'd'
+    ? (d.applied ? `<span class="done">${icon('check')}${esc(t('rep.applied'))}</span>`
+      : `<span class="ans">${['yes', 'later', 'no'].map((a) => `<button type="button" class="${d.answer === a ? a : ''}" data-ans="${a}" data-dec="${esc(d.id)}">${esc(t('rep.' + a))}</button>`).join('')}</span>`)
+    : '';
+  const more = open && canOpen
+    ? `<div class="more">${d.details.map((x) => `<p>${esc(x)}</p>`).join('')}${d.link ? `<button class="lnk src" type="button" data-open="${esc(d.link.url)}">${icon('external', 12)}<span>${esc(d.link.label)}</span></button>` : ''}${d.applied && d.applied.note ? `<p class="anote">${esc(d.applied.note)}</p>` : ''}</div>`
+    : '';
+  return `<div class="it2${open ? ' open' : ''}${kind === 'i' ? ' info' : ''}"><div class="line">`
+    + `<button class="tg" type="button" data-topic="${esc(key)}" ${canOpen ? '' : 'disabled'}>${canOpen ? icon('chevron') : '<span class="nochev"></span>'}<span class="t">${esc(d.title)}</span></button>`
+    + `${pill(d)}${eff}${ans}</div>${more}</div>`;
+}
+
 // ---------- actions ----------
+let firstLoad = true;
 async function refresh() {
-  snap = await invoke('watch:get');
+  [snap, reps] = await Promise.all([invoke('watch:get'), invoke('watch:reports')]);
+  if (firstLoad && reps.waiting) selected = 'reports'; // un rapport attend des réponses : on l'ouvre d'emblée
+  firstLoad = false;
   render();
 }
 
@@ -154,6 +245,7 @@ $('sources').onclick = (e) => {
   if (!row) return;
   selected = row.dataset.id;
   expanded = null;
+  showQuiet = false;
   render();
 };
 
@@ -161,6 +253,11 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b || b.closest('#dlg')) return;
   if (b.dataset.item) { expanded = Number(b.dataset.item); renderMain(); return; }
+  if (b.dataset.ans) { await invoke('watch:answer', { id: shownReport, decision: b.dataset.dec, answer: b.dataset.ans }); return; }
+  if (b.dataset.topic) { const k = b.dataset.topic; if (openTopics.has(k)) openTopics.delete(k); else openTopics.add(k); renderMain(); return; }
+  if (b.dataset.act === 'quiet') { showQuiet = !showQuiet; renderMain(); return; }
+  if (b.dataset.act === 'submit') { await invoke('watch:submit', { id: shownReport }); return; }
+  if (b.dataset.act === 'requestReport') { await invoke('watch:requestReport'); return; }
   if (b.dataset.open) { invoke('watch:open', { url: b.dataset.open }); return; }
   if (b.dataset.read) { await invoke('watch:read', { ids: [Number(b.dataset.read)] }); return; }
   const src = snap && snap.sources.find((s) => s.id === selected);
