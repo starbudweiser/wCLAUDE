@@ -173,7 +173,51 @@ function needsUser({ title = '', text = '', hasPassword = false, status = 200 })
   return null;
 }
 
+/**
+ * Liste d'articles d'une page sans flux RSS (blog, newsletter, archive) : liens du même site qui partagent
+ * un même début de chemin (/p/…, /blog/…, /articles/…). Rend les articles dans l'ordre de la page, ou [] si la
+ * page n'en montre pas au moins 3. links : [[href, texte], …] relevés dans la page.
+ */
+const NOT_ARTICLE = new Set(['tag', 'tags', 'category', 'categories', 'categorie', 'author', 'authors', 'auteur', 'page', 'login', 'signin', 'signup', 'subscribe', 'account', 'search', 'archive', 'archives', 'about', 'privacy', 'terms', 'legal', 'contact', 'cdn-cgi', 'feed', 'rss', 'upgrade', 'settings', 'u', 'user', 'users', 'r', 'search']);
+function articleList(links, pageUrl, { min = 3, max = 40 } = {}) {
+  let page;
+  try { page = new URL(pageUrl); } catch { return []; }
+  const host = (h) => h.replace(/^www\./, '');
+  const groups = new Map();
+  for (const [href, text] of links || []) {
+    let u;
+    try { u = new URL(href, page); } catch { continue; }
+    if (!/^https?:$/.test(u.protocol) || host(u.hostname) !== host(page.hostname)) continue;
+    const segs = u.pathname.split('/').filter(Boolean);
+    if (!segs.length || u.pathname.replace(/\/$/, '') === page.pathname.replace(/\/$/, '')) continue;
+    if (segs.some((x) => NOT_ARTICLE.has(x.toLowerCase()))) continue;
+    const last = segs[segs.length - 1];
+    if (last.length < 6 || /\.(png|jpe?g|gif|webp|svg|pdf|zip|css|js)$/i.test(last)) continue;
+    if (segs.length === 1 && !/[-_]/.test(last)) continue; // /pricing, /features… : pas des articles
+    const key = segs.length > 1 ? segs.slice(0, -1).join('/') : '';
+    const url = `${u.origin}${u.pathname}`;
+    if (!groups.has(key)) groups.set(key, new Map());
+    const g = groups.get(key);
+    // carte d'article : « Dec 8, 2026 • 11 min read / Titre / Chapeau » → titre + chapeau (résumé)
+    const meta = /^\W*([a-zéû]{3,9}\.? \d{1,2},? \d{4}|\d{1,2} [a-zéû]{3,9}\.? \d{4}|\d+\s*(min|minutes?)\b)/i;
+    const lines = String(text || '').split(/\n+/).map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l && /\p{L}{3}/u.test(l) && !meta.test(l));
+    const title = (lines[0] || '').slice(0, 200);
+    const summary = lines.slice(1).join(' ').slice(0, 400);
+    const cur = g.get(url);
+    if (!cur) g.set(url, { title, summary, order: g.size });
+    else if (title.length > cur.title.length) Object.assign(cur, { title, summary: summary || cur.summary });
+  }
+  let best = null;
+  for (const g of groups.values()) if (!best || g.size > best.size) best = g;
+  if (!best || best.size < min) return [];
+  return [...best.entries()].sort((a, b) => a[1].order - b[1].order).slice(0, max).map(([url, v]) => ({
+    id: url, url, at: 0, summary: v.summary || '',
+    title: v.title || decodeURIComponent(url.split('/').filter(Boolean).pop()).replace(/[-_]+/g, ' ').slice(0, 200),
+  }));
+}
+
 module.exports = {
+  articleList,
   MAX_TEXT, normalize, wordCount, addedLines, isNoise, matchesKeywords, parseKeywords,
   highestVersion, versionGreater, parseFeed, looksLikeFeed, feedLink, githubRepo, needsUser, decode,
 };

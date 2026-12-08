@@ -138,7 +138,8 @@ function readPage(url, selector) {
       // page entière : publicités, menus, colonnes latérales et pied de page changent à chaque visite sans rien dire
       if (!sel) for (const e of document.querySelectorAll('iframe, ins.adsbygoogle, [id^="google_ads"], [class*="advert"], [aria-label*="advert" i], [data-testid*="ad-" i], shreddit-ad-post, shreddit-comments-page-ad, [slot*="ad" i], aside, nav, footer, [role="complementary"], [role="navigation"], [role="contentinfo"]')) e.remove();
       const pw = [...document.querySelectorAll('input[type=password]')].some((e) => e.offsetParent !== null);
-      return { title: document.title, text: root ? root.innerText : '', found: !!root, hasPassword: pw };
+      const links = root ? [...root.querySelectorAll('a[href]')].slice(0, 600).map((a) => [a.href, a.innerText || a.getAttribute('aria-label') || '']) : [];
+      return { title: document.title, text: root ? root.innerText : '', found: !!root, hasPassword: pw, links };
     })()`;
     let tries = 0;
     async function extract(timedOut = false) {
@@ -151,7 +152,7 @@ function readPage(url, selector) {
         if (reason) return finish({ needsUser: reason, status: httpStatus });
         if (httpStatus >= 400) return finish({ error: `HTTP ${httpStatus}`, status: httpStatus });
         if (selector && !r.found) return finish({ error: 'selector', status: httpStatus });
-        finish({ text: core.normalize(r.text), title: r.title, status: httpStatus });
+        finish({ text: core.normalize(r.text), title: r.title, status: httpStatus, links: r.links || [] });
       } catch (e) {
         finish({ error: timedOut ? 'timeout' : String(e.message || e) });
       }
@@ -204,7 +205,9 @@ async function read(src) {
     if (p.needsUser) return out({ needsUser: p.needsUser });
     if (p.error) return out({ error: p.error });
     if (src.kind === 'version') return out({ text: p.text, version: core.highestVersion(p.text) || '', words: core.wordCount(p.text) });
-    return out({ text: p.text, words: core.wordCount(p.text) });
+    const articles = core.articleList(p.links, src.fetchUrl || src.url);
+    if (src.kind === 'articles') return articles.length ? out({ entries: articles, words: core.wordCount(p.text) }) : out({ error: 'no_articles' });
+    return out({ text: p.text, words: core.wordCount(p.text), articles });
   } catch (e) {
     return out({ error: String(e && e.name === 'TimeoutError' ? 'timeout' : (e.message || e)).slice(0, 200) });
   }
@@ -341,16 +344,24 @@ function cleanSource(input, base = {}) {
   };
 }
 
+/** Page sans flux qui montre une liste d'articles (au moins 3 liens du même genre) : on suit les articles. */
+function asArticles(det, s, forced, r) {
+  if (forced || s.selector || det.kind !== 'page' || !r.articles || r.articles.length < 3) return r;
+  det.kind = 'articles';
+  return { entries: r.articles, words: r.words, seconds: r.seconds };
+}
+
 /** Lecture d'essai (bouton TESTER) : rien n'est enregistré, mais le résultat peut servir de référence à l'ajout. */
 const tests = new Map();
 async function test(input) {
   const s = cleanSource(input);
-  const kind = input.kind && ['page', 'feed', 'github', 'version'].includes(input.kind) ? input.kind : null;
+  const kind = input.kind && ['page', 'feed', 'github', 'version', 'articles'].includes(input.kind) ? input.kind : null;
   const det = kind && kind !== 'feed' && kind !== 'github' ? { kind, fetchUrl: s.url } : await detect(s.url);
-  if (kind === 'version' || kind === 'page') det.kind = kind;
+  if (kind === 'version' || kind === 'page' || kind === 'articles') det.kind = kind;
   if (s.selector && det.kind === 'feed' && !kind) { det.kind = 'page'; det.fetchUrl = s.url; } // zone choisie : on lit la page
   const src = { ...s, kind: det.kind, fetchUrl: det.fetchUrl };
-  const r = await read(src);
+  let r = await read(src);
+  r = asArticles(det, s, kind, r);
   const token = crypto.randomBytes(8).toString('hex');
   tests.set(token, { at: Date.now(), url: s.url, selector: s.selector, kind: det.kind, fetchUrl: det.fetchUrl, result: r });
   for (const [k, v] of tests) if (Date.now() - v.at > 10 * 60 * 1000) tests.delete(k);
@@ -374,12 +385,16 @@ async function add(input) {
   const existing = input.id ? sourceById(input.id) : data.sources.find((s) => s.url === String(input.url || '').trim());
   const s = cleanSource(input, existing || {});
   const t = input.token && tests.get(input.token);
-  let kind; let fetchUrl;
+  let kind; let fetchUrl; let pre = null;
   if (t && t.url === s.url && t.selector === s.selector) ({ kind, fetchUrl } = t);
   else if (existing && existing.url === s.url && existing.selector === s.selector && !input.kind) ({ kind, fetchUrl } = existing);
   else {
-    const det = input.kind && ['page', 'version'].includes(input.kind) ? { kind: input.kind, fetchUrl: s.url } : await detect(s.url);
+    const det = input.kind && ['page', 'version', 'articles'].includes(input.kind) ? { kind: input.kind, fetchUrl: s.url } : await detect(s.url);
     if (s.selector && det.kind === 'feed' && !input.kind) { det.kind = 'page'; det.fetchUrl = s.url; }
+    if (det.kind === 'page' && !s.selector && !input.kind) {
+      const r = asArticles(det, s, null, await read({ ...s, ...det })); // une lecture pour voir s'il y a une liste d'articles
+      if (det.kind === 'articles') pre = r;
+    }
     ({ kind, fetchUrl } = det);
   }
   ensureGroup(s.group, input.groupBrief);
@@ -393,9 +408,10 @@ async function add(input) {
     src = { id: crypto.randomBytes(4).toString('hex'), ...s, kind, fetchUrl, createdAt: Date.now(), state: { nextCheck: 0 } };
     data.sources.push(src);
   }
-  if (t && t.result && !t.result.error && !t.result.needsUser && (src.state.nextCheck || 0) === 0 && !src.state.lastOk) {
-    apply(src, t.result); // la lecture d'essai sert de référence : aucune alerte
-    tests.delete(input.token);
+  const ref = (t && t.result) || pre;
+  if (ref && !ref.error && !ref.needsUser && (src.state.nextCheck || 0) === 0 && !src.state.lastOk) {
+    apply(src, ref); // la lecture d'essai sert de référence : aucune alerte
+    if (t) tests.delete(input.token);
   }
   changed();
   if (!src.state.lastOk) setImmediate(() => runDue());

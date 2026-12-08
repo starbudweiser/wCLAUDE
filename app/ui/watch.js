@@ -25,7 +25,7 @@ const when = (ms) => {
   const d = new Date(ms);
   return d.toDateString() === new Date().toDateString() ? fmtTime(ms) : `${fmtDay(ms)} · ${fmtTime(ms)}`;
 };
-const KIND = { page: 'watch.kind.page', feed: 'watch.kind.feed', github: 'watch.kind.github', version: 'watch.kind.version' };
+const KIND = { page: 'watch.kind.page', feed: 'watch.kind.feed', github: 'watch.kind.github', version: 'watch.kind.version', articles: 'watch.kind.articles' };
 
 document.title = t('watch.title');
 
@@ -368,6 +368,7 @@ $('bTest').onclick = async () => {
   if (r.needsUser) return showResult('warn', t('watch.testNeedsUser'));
   if (r.error) return showResult('err', r.error === 'selector' ? t('watch.testNoZone') : t('watch.testError', { error: r.error }));
   const base = r.kind === 'feed' ? t('watch.testFeed', { seconds: r.seconds, count: r.entries })
+    : r.kind === 'articles' ? t('watch.testArticles', { seconds: r.seconds, count: r.entries, sample: (r.sample || [])[0] || '' })
     : r.kind === 'github' ? t('watch.testGithub', { seconds: r.seconds, count: r.entries, version: r.version || '–' })
     : r.kind === 'version' ? t('watch.testVersion', { seconds: r.seconds, version: r.version || '–' })
     : t('watch.testPage', { seconds: r.seconds, words: r.words.toLocaleString(lang) });

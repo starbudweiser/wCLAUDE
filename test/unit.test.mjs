@@ -167,3 +167,19 @@ test('menu de la barre : sous le curseur seulement quand la position de l\'icôn
   assert.deepEqual(staleAnchor(icon, { x: 2072, y: 15 }, display), { x: 2054, y: 30 });
   assert.equal(staleAnchor(icon, { x: 2072, y: 400 }, display), null);
 });
+
+test('veille : liste d\'articles d\'une page sans flux', () => {
+  const core = require('../app/lib/watch-core.js');
+  const base = 'https://exemple.beehiiv.com/';
+  const links = [
+    ['/p/premier-article-du-jour', 'Premier article'], ['/p/premier-article-du-jour', 'Premier article du jour, plus long'],
+    ['/p/deuxieme-article-ici', 'Deuxième'], ['/p/troisieme-article-la', ''], ['/archive', 'Archive'], ['/about', 'À propos'],
+    ['https://autre-site.com/p/externe-article', 'Externe'], ['/tag/ia-locale', 'IA locale'], ['/pricing', 'Prix'],
+  ];
+  const a = core.articleList(links, base);
+  assert.equal(a.length, 3);
+  assert.equal(a[0].title, 'Premier article du jour, plus long');
+  assert.equal(a[2].title, 'troisieme article la');
+  assert.equal(a[0].id, 'https://exemple.beehiiv.com/p/premier-article-du-jour');
+  assert.deepEqual(core.articleList(links.slice(0, 2), base), []);
+});

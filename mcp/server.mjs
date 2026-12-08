@@ -884,7 +884,7 @@ async function wapi(method, route, body) {
 }
 const fmtAt = (ms) => (ms ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ms)).replace(',', '') : 'never');
 const fmtHour = (ms) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
-const KIND_NAME = { page: 'page', feed: 'RSS/Atom feed', github: 'GitHub releases', version: 'version number on a page' };
+const KIND_NAME = { page: 'page', feed: 'RSS/Atom feed', github: 'GitHub releases', version: 'version number on a page', articles: 'list of articles on a page (no feed)' };
 const REASON = { challenge: 'anti-bot check or CAPTCHA', signin: 'sign-in wall' };
 
 function itemLine(it, src, { lines = true } = {}) {
@@ -954,7 +954,7 @@ tool('watch_list', 'The watched sources: id, name, group, type, how often they a
   return `${lines.join('\n')}${briefs.length ? `\n\nGroup briefs:\n${briefs.join('\n')}` : ''}\nData file: ${d.file}`;
 }, { readOnlyHint: true });
 
-tool('watch_add', 'Add a source to watch, or update the one with the same address. The type is detected (GitHub releases, RSS/Atom feed announced by the page, otherwise the page text); the first reading is the reference and raises no alert. Pages are read in a hidden wCLAUDE view with the user\'s sessions; sign-in walls and anti-bot checks are never bypassed. Write the note in the user\'s language.', {
+tool('watch_add', 'Add a source to watch, or update the one with the same address. The type is detected (GitHub releases, RSS/Atom feed announced by the page, a list of articles linked from the page, otherwise the page text); the first reading is the reference and raises no alert. Pages are read in a hidden wCLAUDE view with the user\'s sessions; sign-in walls and anti-bot checks are never bypassed. Write the note in the user\'s language.', {
   url: z.string().describe('Address of the page, feed or GitHub repository.'),
   name: z.string().optional().describe('Short name shown in lists.'),
   group: z.string().optional().describe('Group name, e.g. "Rendering".'),
@@ -963,7 +963,7 @@ tool('watch_add', 'Add a source to watch, or update the one with the same addres
   selector: z.string().optional().describe('CSS selector of the page area to watch (e.g. "main article"), to avoid noise.'),
   keywords: z.array(z.string()).optional().describe('Only alert when one of these words appears in what was added.'),
   note: z.string().optional().describe('Note for the agent reading the digest: what matters, what to ignore.'),
-  kind: z.enum(['page', 'version']).optional().describe('Force "page" (text changes) or "version" (highest version number on the page) instead of auto-detection.'),
+  kind: z.enum(['page', 'version', 'articles']).optional().describe('Force "page" (text changes), "version" (highest version number on the page) or "articles" (each new article linked from the page, for blogs and newsletters without a feed) instead of auto-detection.'),
 }, async (a) => {
   const s = await wapi('POST', '/watch/add', { url: a.url, name: a.name, group: a.group, groupBrief: a.group_brief, everyHours: a.every_hours, selector: a.selector, keywords: a.keywords, note: a.note, kind: a.kind });
   return `Watching "${s.name}" (${s.id}) as ${KIND_NAME[s.kind] || s.kind}, every ${s.everyHours} h${s.group ? `, group ${s.group}` : ''}. The first reading is the reference (no alert). Check it now with watch_check {"id":"${s.id}"}.`;
