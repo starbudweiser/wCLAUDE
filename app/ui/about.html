@@ -7,16 +7,16 @@
 <style>
   /* Modèle Socle (mDESK) : colonne de 300px, 28px de marge, 12px entre les blocs. */
   html, body { background: var(--bg); }
-  body { margin: 0; padding: 28px; width: 356px; text-align: center; font-size: 13px; line-height: 18px; }
+  body { margin: 0; padding: 28px; width: 356px; text-align: center; font-size: calc(13px * var(--ts, 1)); line-height: calc(18px * var(--ts, 1)); }
   .col { width: 300px; display: flex; flex-direction: column; align-items: center; }
   img { width: 84px; height: 84px; display: block; }
-  .name { margin-top: 12px; font: 700 17px/22px var(--font-sans); color: var(--text-strong); }
+  .name { margin-top: 12px; font: 700 calc(17px * var(--ts, 1))/calc(22px * var(--ts, 1)) var(--font-sans); color: var(--text-strong); }
   .version { margin-top: 6px; color: var(--text-muted); }
   .desc { margin-top: 18px; }
   .authors { margin-top: 12px; font-weight: 700; color: var(--text-strong); }
   .license { margin-top: 12px; }
   .muted { margin-top: 12px; color: var(--text-muted); }
-  .support { margin-top: 12px; background: none; border: 0; padding: 0; cursor: pointer; font: 500 12px/18px var(--font-sans); color: var(--text); text-decoration: underline; }
+  .support { margin-top: 12px; background: none; border: 0; padding: 0; cursor: pointer; font: 500 calc(12px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--font-sans); color: var(--text); text-decoration: underline; }
   p { margin: 0; overflow-wrap: anywhere; }
 </style>
 </head>

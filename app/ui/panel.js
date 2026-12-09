@@ -16,10 +16,10 @@ export function brand() {
 
 /** Ajuste la hauteur de la fenêtre au contenu (deux passes, puis à chaque changement de taille du contenu). */
 export function fit() {
-  const measure = () => ready(document.documentElement.scrollHeight);
+  const measure = () => ready(document.body.offsetHeight);
   requestAnimationFrame(() => requestAnimationFrame(measure));
 }
-new ResizeObserver(() => fit()).observe(document.documentElement);
+addEventListener('DOMContentLoaded', () => new ResizeObserver(() => fit()).observe(document.body));
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') send('panel:close');

@@ -3,18 +3,21 @@
 @import url("../socle/bundle.css");
 
 :root { color-scheme: dark; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font: 13px/18px var(--font-sans); -webkit-font-smoothing: antialiased; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/AtkinsonHyperlegibleNext.ttf"); font-weight: 200 800; }
+:root.legible { --font-sans: "Atkinson Hyperlegible Next", -apple-system, sans-serif; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: calc(13px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--font-sans); -webkit-font-smoothing: antialiased; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 button { font: inherit; }
 .ic { display: block; flex: none; width: 16px; height: 16px; }
 
 /* Socle × 1,1 */
-.sc-btn { font: 500 13px/18px var(--font-sans); }
+.sc-option__label, .sc-field__label { font-size: calc(13px * var(--ts, 1)); line-height: calc(18px * var(--ts, 1)); }
+.sc-btn { font: 500 calc(13px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--font-sans); }
 .sc-btn--primary { font-weight: 700; }
-.sc-field__input { font: 13px/18px var(--font-sans); }
-.sc-panel__title { font: 700 15px/22px var(--font-sans); }
-.sc-badge { font: 500 11px/15px var(--font-sans); }
+.sc-field__input { font: calc(13px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--font-sans); }
+.sc-panel__title { font: 700 calc(15px * var(--ts, 1))/calc(22px * var(--ts, 1)) var(--font-sans); }
+.sc-badge { font: 500 calc(11px * var(--ts, 1))/calc(15px * var(--ts, 1)) var(--font-sans); }
 
 .sc-btn--secondary { background: var(--control); }
 .sc-btn.is-on { background: var(--accent-fill); color: var(--on-accent-fill); }

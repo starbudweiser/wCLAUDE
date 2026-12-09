@@ -3,7 +3,7 @@ html, body { height: 100%; overflow: hidden; user-select: none; }
 /* Rangée des onglets : 40px, déplace la fenêtre, laisse la place aux boutons de fenêtre. */
 #tabsbar {
   height: 40px; display: flex; align-items: stretch; gap: var(--space-1);
-  padding: 0 var(--space-3) 0 84px;
+  padding: 0 var(--space-3) 0 calc(84px / var(--ui, 1));
   background: var(--surface-raised); border-bottom: 1px solid var(--border);
   -webkit-app-region: drag;
 }
@@ -15,7 +15,7 @@ html, body { height: 100%; overflow: hidden; user-select: none; }
   flex: 0 1 220px; min-width: 96px; max-width: 220px;
   padding: 0 var(--space-1) 0 var(--space-3);
   border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none;
-  color: var(--text-subtle); font: 500 13px/18px var(--font-sans); cursor: default; text-align: left;
+  color: var(--text-subtle); font: 500 calc(13px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--font-sans); cursor: default; text-align: left;
   transition: color .15s, background-color .15s;
 }
 .tab:hover { color: var(--text); background: var(--surface-hover); }
@@ -40,7 +40,7 @@ html, body { height: 100%; overflow: hidden; user-select: none; }
 #appname {
   flex: none; align-self: center; display: flex; align-items: center; gap: var(--space-2);
   margin: 0 var(--space-2) 0 var(--space-2);
-  font: 700 15px/20px var(--font-sans); letter-spacing: 0.01em; color: var(--text-strong);
+  font: 700 calc(15px * var(--ts, 1))/calc(20px * var(--ts, 1)) var(--font-sans); letter-spacing: 0.01em; color: var(--text-strong);
 }
 #appname .w { color: #d97757; }
 #appname img { width: 22px; height: 22px; display: block; }
@@ -50,7 +50,7 @@ html, body { height: 100%; overflow: hidden; user-select: none; }
   -webkit-app-region: no-drag;
   align-self: center; display: flex; align-items: center; gap: var(--space-2);
   max-width: 640px; min-width: 0; padding: 5px 10px 5px 5px; border-radius: 6px;
-  background: var(--bubble-help); color: var(--on-bubble); font: 13px/18px var(--font-sans);
+  background: var(--bubble-help); color: var(--on-bubble); font: calc(13px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--font-sans);
 }
 .bubble--tip { background: var(--bubble-tip); }
 .bubble--warning { background: var(--bubble-warning); }
@@ -78,11 +78,11 @@ html, body { height: 100%; overflow: hidden; user-select: none; }
 #address {
   flex: 1; min-width: 120px; height: 36px; padding: 0 var(--space-3);
   border: 0; border-radius: var(--radius-field); background: var(--bg-sunken); color: var(--text-strong);
-  font: 13px/18px var(--font-sans); user-select: text;
+  font: calc(13px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--font-sans); user-select: text;
 }
 #address::placeholder { color: var(--text-subtle); }
 #navbar .sc-btn { flex: none; }
-#downloads .count, #watch .count { font: 500 11px/15px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent-text); }
+#downloads .count, #watch .count { font: 500 calc(11px * var(--ts, 1))/calc(15px * var(--ts, 1)) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent-text); }
 #downloads.is-active .count { color: var(--success); }
 
 /* Relais humain : l'agent attend une action de l'utilisateur dans la fenêtre. */
@@ -93,7 +93,7 @@ html, body { height: 100%; overflow: hidden; user-select: none; }
 #handoff[hidden] { display: none; }
 #handoff .hi { flex: none; display: inline-flex; padding: 6px; border-radius: 4px; background: var(--bubble-ai); color: var(--on-bubble); }
 #handoff .ht { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-#handoff .title { font: 700 13px/18px var(--font-sans); color: var(--text-strong); }
+#handoff .title { font: 700 calc(13px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--font-sans); color: var(--text-strong); }
 #handoff .reason { color: var(--text); overflow-wrap: anywhere; }
 #handoff .sc-btn { flex: none; }
 #handoff .hbtn { height: var(--size-control-lg); padding: 0 calc(var(--space-4) + .025em) 0 calc(var(--space-4) - .025em); background: var(--action); color: var(--on-action); font-weight: 700; letter-spacing: .05em; }
@@ -104,8 +104,8 @@ html, body { height: 100%; overflow: hidden; user-select: none; }
   position: fixed; top: 92px; left: 0; padding: var(--space-6);
   display: flex; flex-direction: column; gap: var(--space-1);
 }
-#gutter .label { font: 700 15px/22px var(--font-sans); letter-spacing: .025em; color: var(--text-strong); }
-#gutter .site { color: var(--accent-text); font: 13px/18px var(--font-mono); }
+#gutter .label { font: 700 calc(15px * var(--ts, 1))/calc(22px * var(--ts, 1)) var(--font-sans); letter-spacing: .025em; color: var(--text-strong); }
+#gutter .site { color: var(--accent-text); font: calc(13px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--font-mono); }
 #watch.is-current { background: var(--surface-selected); color: var(--text-strong); }
 .tab.is-pinned { flex: 0 0 auto; min-width: 0; padding-right: var(--space-3); }
 /* Onglet Veille : orange Socle (famille action), actif ou non. */

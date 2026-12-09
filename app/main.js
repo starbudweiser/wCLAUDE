@@ -1,7 +1,6 @@
 // wCLAUDE — navigateur pilotable par un agent IA (MCP), interface Socle.
 const {
-  app, BrowserWindow, WebContentsView, Menu, ipcMain, session, shell, screen, clipboard, nativeTheme, Notification, dialog,
-} = require('electron');
+  app, BrowserWindow, WebContentsView, Menu, ipcMain, session, shell, screen, clipboard, nativeTheme, Notification, dialog, webContents } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const config = require('./lib/config');
@@ -144,6 +143,7 @@ function showNotice(text, kind = 'help', action = null) {
 
 // ---------- disposition ----------
 function layout() {
+  const top = Math.round(TOOLBAR_H * uiZoom());
   if (!win || win.isDestroyed()) return;
   const [w, h] = win.getContentSize();
   for (const tab of tabs) {
@@ -155,13 +155,13 @@ function layout() {
     if (fullscreen) tab.view.setBounds({ x: 0, y: 0, width: w, height: h });
     else if (tab.mobile) {
       const vw = Math.min(IPHONE.width, w);
-      tab.view.setBounds({ x: Math.round((w - vw) / 2), y: TOOLBAR_H, width: vw, height: Math.max(0, h - TOOLBAR_H) });
+      tab.view.setBounds({ x: Math.round((w - vw) / 2), y: top, width: vw, height: Math.max(0, h - top) });
       const size = mobileSize(tab);
       if (tab.wc.debugger.isAttached() && (size.width !== tab.lastW || size.height !== tab.lastH)) {
         tab.lastW = size.width; tab.lastH = size.height;
         tab.wc.debugger.sendCommand('Emulation.setDeviceMetricsOverride', { ...size, deviceScaleFactor: IPHONE.scale, mobile: true, screenWidth: IPHONE.width, screenHeight: IPHONE.height }).catch(() => {});
       }
-    } else tab.view.setBounds({ x: 0, y: TOOLBAR_H, width: w, height: Math.max(0, h - TOOLBAR_H) });
+    } else tab.view.setBounds({ x: 0, y: top, width: w, height: Math.max(0, h - top) });
   }
 }
 
@@ -504,7 +504,7 @@ function trayMenu() {
         click: () => { config.set('iconMode', presence.apply(mode)); if (mode === 'dock') showWindow(); },
       })),
     },
-    { label: t('menu.settings'), click: front(() => openPanel('settings', 1160)) },
+    { label: t('menu.settings'), click: front(() => openPanel('settings', 980)) },
     { label: t('menu.checkUpdates'), click: front(() => openPanel('update', 480, { manual: '1' })) },
     { label: t('menu.about'), click: front(() => openPanel('about', 356)) },
     { type: 'separator' },
@@ -535,9 +535,14 @@ function watchMenu() {
   const out = [];
   if (items.length) {
     out.push({ label: t(items.length <= 1 ? 'watch.menu.countOne' : 'watch.menu.count', { count: items.length }), enabled: false });
-    for (const it of items.slice(-6).reverse()) {
-      const s = watch.sourceById(it.sourceId);
-      out.push({ label: `${s ? s.name : '?'} · ${itemDetail(it)}`, click: () => openWatch({ show: true }) });
+    // Une ligne par source (la plus récente d'abord) : son compte, ou le titre s'il n'y en a qu'une.
+    const bySource = new Map();
+    for (const it of [...items].reverse()) bySource.set(it.sourceId, [...(bySource.get(it.sourceId) || []), it]);
+    const short = (x) => (x.length > 40 ? `${x.slice(0, 39).trimEnd()}…` : x);
+    for (const [id, list] of [...bySource].slice(0, 6)) {
+      const s = watch.sourceById(id);
+      const what = list.length > 1 ? t('watch.menu.count', { count: list.length }) : (list[0].kind === 'entry' && list[0].title) || itemDetail(list[0]);
+      out.push({ label: `${short(s ? s.name : '?')} · ${short(what)}`, click: () => openWatch({ show: true }) });
     }
     out.push({ type: 'separator' });
   }
@@ -589,6 +594,22 @@ watchHandle('watch:submit', safe((p) => reports.submit(p.id)));
 watchHandle('watch:requestReport', () => reports.request());
 watchHandle('watch:open', (p) => { if (/^https?:/.test(String(p.url || ''))) createTab(p.url); return true; });
 
+// ---------- affichage de l'interface (police, taille du texte, taille générale ; jamais les sites) ----------
+const TEXT_SIZES = [100, 115, 130, 150];
+const UI_SIZES = [90, 100, 115, 130];
+const uiZoom = () => (UI_SIZES.includes(config.get('uiSize')) ? config.get('uiSize') : 100) / 100;
+const textScale = () => (TEXT_SIZES.includes(config.get('textSize')) ? config.get('textSize') : 100) / 100;
+const UI_URL = require('url').pathToFileURL(UI).href + '/';
+
+function applyLook(wc) {
+  if (wc.isDestroyed() || !wc.getURL().startsWith(UI_URL)) return;
+  wc.setZoomFactor(uiZoom());
+  wc.executeJavaScript(`{ const r = document.documentElement;
+    r.style.setProperty('--ts', ${textScale()}); r.style.setProperty('--ui', ${uiZoom()});
+    r.classList.toggle('legible', ${config.get('legibleFont') === true}); }`).catch(() => {});
+}
+app.on('web-contents-created', (_e, wc) => wc.on('did-finish-load', () => applyLook(wc)));
+
 // ---------- fenêtres secondaires (À propos, Réglages, mise à jour, Trousseau) ----------
 const panels = {};
 function openPanel(name, width, query = {}) {
@@ -601,6 +622,7 @@ function openPanel(name, width, query = {}) {
     width, height: 200, show: false, resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
     title: t(titles[name]),
     backgroundColor: '#131316',
+    ...(name === 'settings' ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 20, y: Math.round(26 * uiZoom()) - 7 } } : {}),
     webPreferences: { preload: path.join(UI, 'preload.js'), sandbox: true, contextIsolation: true },
   });
   p.__width = width;
@@ -619,8 +641,9 @@ function centerOnApp(p, w, h) {
 ipcMain.on('panel:ready', (e, height) => {
   const p = BrowserWindow.fromWebContents(e.sender);
   if (!p || p === win) return;
-  const w = p.__width;
-  p.setContentSize(w, Math.ceil(height));
+  const area = screen.getDisplayMatching(p.getBounds()).workArea;
+  const w = Math.min(area.width, Math.round(p.__width * uiZoom()));
+  p.setContentSize(w, Math.min(area.height - 28, Math.ceil(height * uiZoom())));
   const [ow, oh] = p.getSize();
   centerOnApp(p, ow, oh);
   if (!p.isVisible()) p.show();
@@ -640,7 +663,7 @@ function buildMenu() {
         { label: t('menu.about'), click: () => openPanel('about', 356) },
         { label: t('menu.checkUpdates'), click: () => openPanel('update', 480, { manual: '1' }) },
         { type: 'separator' },
-        { label: t('menu.settings'), accelerator: 'CmdOrCtrl+,', click: () => openPanel('settings', 1160) },
+        { label: t('menu.settings'), accelerator: 'CmdOrCtrl+,', click: () => openPanel('settings', 980) },
         { type: 'separator' },
         { label: t('menu.services'), role: 'services' },
         { type: 'separator' },
@@ -949,6 +972,9 @@ ipcMain.handle('settings:get', async () => ({
   mobileSites: config.get('mobileSites'),
   autoInstall: !!config.get('autoInstall'),
   agentControl: config.get('agentControl') !== false,
+  legibleFont: config.get('legibleFont') === true,
+  textSize: Math.round(textScale() * 100),
+  uiSize: Math.round(uiZoom() * 100),
   agentActive: AGENT_CONTROL,
   cdpPort: CDP_PORT,
   downloadsDir: config.DOWNLOADS_DIR,
@@ -961,7 +987,12 @@ ipcMain.handle('settings:get', async () => ({
   watchFile: watch.FILE,
 }));
 ipcMain.handle('settings:set', (_e, { key, value }) => {
-  if (['autoInstall', 'agentControl', 'watchNotify', 'mdownLink'].includes(key)) config.set(key, !!value);
+  if (['autoInstall', 'agentControl', 'watchNotify', 'mdownLink', 'legibleFont'].includes(key)) config.set(key, !!value);
+  if ((key === 'textSize' && TEXT_SIZES.includes(value)) || (key === 'uiSize' && UI_SIZES.includes(value))) config.set(key, value);
+  if (['legibleFont', 'textSize', 'uiSize'].includes(key)) {
+    webContents.getAllWebContents().forEach(applyLook);
+    layout();
+  }
   if (key === 'mdownLink') pushState();
   if (key === 'iconMode' && presence.MODES.includes(value)) config.set('iconMode', presence.apply(value));
   if (key === 'autoStart' && app.isPackaged) return autostart.setEnabled(process.execPath, !!value);

@@ -20,6 +20,9 @@ const DEFAULTS = {
   windowSize: null,
   iconMode: 'menubar', // dock | menubar | both
   watchNotify: true,
+  legibleFont: false,
+  textSize: 100, // % des textes seuls
+  uiSize: 100, // % de toute l'interface (pas des sites)
   mdownLink: false, // lien optionnel avec mDOWN (téléchargeur de médias), activé par l'utilisateur
 };
 

@@ -1,0 +1,24 @@
+/* Réglages : deux colonnes de groupes, une ligne par réglage (maquette maquettes/reglages.html, version A). */
+body { padding: 0; }
+header { height: 52px; display: flex; align-items: center; padding: 0 20px 0 calc(92px / var(--ui, 1)); background: var(--surface-raised); border-bottom: 1px solid var(--border); -webkit-app-region: drag; user-select: none; }
+header h1 { font-size: calc(14px * var(--ts, 1)); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); padding: var(--space-6); }
+.col { display: flex; flex-direction: column; gap: var(--space-5); }
+.col > section:last-child { flex: 1; display: flex; flex-direction: column; }
+.col > section:last-child .box { flex: 1; }
+h2 { margin: 0 0 var(--space-2) 2px; font: 700 calc(14px * var(--ts, 1)) / calc(20px * var(--ts, 1)) var(--font-sans); letter-spacing: .025em; color: var(--text-strong); }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0 var(--space-4); }
+.r { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-height: 46px; padding: var(--space-2) 0; }
+.r + .r, #ytForm { border-top: 1px solid var(--border); }
+.l { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+.d { color: var(--text-muted); font-size: calc(12px * var(--ts, 1)); line-height: calc(16px * var(--ts, 1)); }
+.c { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; max-width: 100%; }
+.sw { width: 36px; height: 20px; border: 0; padding: 0; border-radius: 10px; background: var(--control); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text); transition: transform .15s; }
+.sw[aria-checked="true"] { background: var(--accent-fill); }
+.sw[aria-checked="true"]::after { transform: translateX(16px); }
+.sw:disabled { opacity: var(--opacity-disabled); }
+.seg { display: flex; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 2px; }
+.seg button { border: 0; border-radius: 5px; padding: 3px 10px; background: none; color: var(--text-muted); font-weight: 500; }
+.seg button[aria-checked="true"] { background: var(--control); color: var(--accent-text); }
+#ytForm { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) 0; }

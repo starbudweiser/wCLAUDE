@@ -37,11 +37,11 @@ wCLAUDE talks to AI agents through the **Model Context Protocol (MCP)**. The MCP
 
 ### 1. Install and open wCLAUDE
 
-Move `wCLAUDE.app` to `/Applications` (or any folder you like), open it once, and check that **wCLAUDE › Settings › Allow control by an AI agent** is on (it is by default).
+Move `wCLAUDE.app` to `/Applications` (or any folder you like), open it once, and check that **wCLAUDE › Settings › Allow control** is on (it is by default).
 
 ### 2. Copy the configuration
 
-Click **wCLAUDE › Settings › Copy MCP configuration**. It copies a ready-made block with the exact path of the server on your Mac, for example:
+Click **wCLAUDE › Settings › MCP configuration › Copy**. It copies a ready-made block with the exact path of the server on your Mac, for example:
 
 ```json
 { "mcpServers": { "wclaude": { "command": "/Applications/wCLAUDE.app/Contents/Resources/app/app/bin/wclaude-mcp", "args": [] } } }
@@ -83,7 +83,7 @@ Restart the agent, then:
 - in Claude Code, type `/mcp`: **wclaude** is listed as connected, with its `browser_*`, `watch_*` and `youtube_*` tools;
 - in any agent, ask: *"List my wCLAUDE tabs"*. The agent calls `browser_tabs` and **wCLAUDE › Settings** shows it as the last connected agent.
 
-The server starts wCLAUDE in the background when needed (it never takes the focus) and reconnects if the app restarts. To keep wCLAUDE always ready, turn on **Settings › Open wCLAUDE at login, in the background**.
+The server starts wCLAUDE in the background when needed (it never takes the focus) and reconnects if the app restarts. To keep wCLAUDE always ready, turn on **Settings › Open at login**.
 
 ### If it does not connect
 
@@ -131,7 +131,7 @@ The server starts wCLAUDE in the background when needed (it never takes the focu
 - **Passwords and bank details are never typed by the agent.** `browser_type` and `browser_press_key` refuse password and payment-card fields; sign-in goes through `browser_keychain_fill`, which needs your approval in a macOS dialog each time and never returns the password to the agent. While a password field is filled, `browser_evaluate` is disabled so a script cannot read it back.
 - **CAPTCHAs and anti-bot checks are never bypassed or hidden from.** The agent hands over with `browser_request_user` and you deal with them in the wCLAUDE window.
 - **Your consent comes first** before anything is published or posted, a message is sent, something is bought, terms are accepted or anything is deleted. The MCP server states this rule to every agent; the agent asks, you answer.
-- **Control stays on this Mac.** The control port and the debugging port only listen on 127.0.0.1, the control API requires a token stored in a file only you can read (`control.json`, mode 600), and **Settings › Allow control by an AI agent** turns control off entirely. While control is on, any program running under your account could connect to the debugging port, as with any browser started with remote debugging.
+- **Control stays on this Mac.** The control port and the debugging port only listen on 127.0.0.1, the control API requires a token stored in a file only you can read (`control.json`, mode 600), and **Settings › Allow control** turns control off entirely. While control is on, any program running under your account could connect to the debugging port, as with any browser started with remote debugging.
 
 ## Hand-over to the user
 
@@ -148,7 +148,7 @@ wCLAUDE can keep an eye on pages, RSS/Atom feeds and GitHub releases while no ag
 - One silent, grouped notification per pass (it can be turned off in Settings › Watch). Data: `watch.json` in the profile folder.
 - **Weekly report, written by your agent.** Once a week, or when you ask from the Reports page, `watch_digest` tells the connected agent a report is due. The agent reads the watch, checks it against your projects and saves a short report: one line per topic, details you can unfold, and decisions you answer with Yes, Later or No. The agent reads your answers the next time it connects. Any MCP agent can write it; wCLAUDE only stores and shows it (`reports.json`).
 
-Limits: the watch only runs while wCLAUDE is open (the menu bar mode, the default, keeps it running; **Settings › Open wCLAUDE at login** makes it permanent). A page that changes all the time gives false alerts: use the page area, keywords and Test. Sign-in walls, CAPTCHAs and anti-bot checks are never bypassed: the source is marked as needing you, and the agent can hand over with `browser_request_user`. Discord and social networks are not supported.
+Limits: the watch only runs while wCLAUDE is open (the menu bar mode, the default, keeps it running; **Settings › Open at login** makes it permanent). A page that changes all the time gives false alerts: use the page area, keywords and Test. Sign-in walls, CAPTCHAs and anti-bot checks are never bypassed: the source is marked as needing you, and the agent can hand over with `browser_request_user`. Discord and social networks are not supported.
 
 ## YouTube API
 
@@ -179,7 +179,7 @@ wCLAUDE reads the **Internet passwords of your login keychain**. Passwords saved
 
 ## Updates
 
-wCLAUDE checks GitHub releases once a day, shows the notes of every newer version, then downloads, verifies (SHA-256, bundle identifier, version, code signature, Developer ID team) and installs it, and relaunches. It never installs while an agent is acting. **Settings › Install updates automatically** installs at quit; **wCLAUDE › Check for Updates…** checks now.
+wCLAUDE checks GitHub releases once a day, shows the notes of every newer version, then downloads, verifies (SHA-256, bundle identifier, version, code signature, Developer ID team) and installs it, and relaunches. It never installs while an agent is acting. **Settings › Automatic updates** installs at quit; **wCLAUDE › Check for Updates…** checks now.
 
 ## Build
 
