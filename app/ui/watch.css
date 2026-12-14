@@ -162,3 +162,7 @@ body { background: var(--bg); user-select: none; }
 .sent { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: calc(13px * var(--ts, 1)); }
 .sent .ic { color: var(--success-soft); }
 .hero .again { display: flex; justify-content: flex-end; margin-top: var(--space-3); }
+/* Lien long (souvent l'adresse entière) : coupé par des points de suspension, jamais hors de la carte. */
+.lnk.src { max-width: 100%; min-width: 0; }
+.lnk.src span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lnk.src .ic { flex: none; }
