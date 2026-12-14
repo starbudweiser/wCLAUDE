@@ -192,6 +192,8 @@
   "watch.title": "Vigilancia",
   "watch.button": "Vigilancia",
   "watch.tooltip": "Abrir la vigilancia: las páginas, fuentes y repositorios que wCLAUDE revisa por usted",
+  "watch.addPage": "Vigilar",
+  "watch.addPageTip": "Añadir esta página a los sitios vigilados",
   "watch.add": "Añadir una fuente",
   "watch.all": "Todo",
   "watch.reports": "Informes",

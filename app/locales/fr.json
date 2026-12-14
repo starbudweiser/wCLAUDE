@@ -192,6 +192,8 @@
   "watch.title": "Veille",
   "watch.button": "Veille",
   "watch.tooltip": "Ouvrir la veille : les pages, flux et dépôts que wCLAUDE relit pour vous",
+  "watch.addPage": "Surveiller",
+  "watch.addPageTip": "Ajouter cette page aux sites surveillés",
   "watch.add": "Ajouter une source",
   "watch.all": "Tout",
   "watch.reports": "Rapports",

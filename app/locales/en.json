@@ -192,6 +192,8 @@
   "watch.title": "Watch",
   "watch.button": "Watch",
   "watch.tooltip": "Open the watch: the pages, feeds and repositories wCLAUDE checks for you",
+  "watch.addPage": "Watch page",
+  "watch.addPageTip": "Add this page to your watched sites",
   "watch.add": "Add a source",
   "watch.all": "All",
   "watch.reports": "Reports",

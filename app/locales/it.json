@@ -192,6 +192,8 @@
   "watch.title": "Monitoraggio",
   "watch.button": "Monitoraggio",
   "watch.tooltip": "Apri il monitoraggio: le pagine, i feed e i repository che wCLAUDE controlla per te",
+  "watch.addPage": "Controlla",
+  "watch.addPageTip": "Aggiungi questa pagina ai siti sorvegliati",
   "watch.add": "Aggiungi una fonte",
   "watch.all": "Tutto",
   "watch.reports": "Report",

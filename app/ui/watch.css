@@ -161,3 +161,4 @@ body { background: var(--bg); user-select: none; }
 .pbtn:disabled { opacity: var(--opacity-disabled, .45); }
 .sent { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: calc(13px * var(--ts, 1)); }
 .sent .ic { color: var(--success-soft); }
+.hero .again { display: flex; justify-content: flex-end; margin-top: var(--space-3); }

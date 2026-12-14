@@ -581,6 +581,7 @@ function watchHandle(channel, fn) {
 }
 const safe = (fn) => async (p) => { try { return await fn(p); } catch (err) { return { error: String(err.message || err) }; } };
 watchHandle('watch:get', () => watch.snapshot());
+watchHandle('watch:pending', () => { const p = pendingSource; pendingSource = null; return p; });
 watchHandle('watch:test', safe((p) => watch.test(p)));
 watchHandle('watch:add', safe((p) => watch.add(p)));
 watchHandle('watch:remove', (p) => watch.remove(p.id));
@@ -905,6 +906,17 @@ ipcMain.on('nav', (_e, { action, url }) => {
 });
 ipcMain.on('tab:new', () => { createTab(''); focusAddress(); });
 ipcMain.on('watch:open', () => openWatch());
+// « Surveiller » : la page de l'onglet actif, gardée jusqu'à ce que la Veille la prenne.
+let pendingSource = null;
+ipcMain.on('watch:addPage', () => {
+  const tab = activeTab();
+  const url = tab ? urlOf(tab) : '';
+  if (!/^https?:/.test(url)) return;
+  pendingSource = { url, name: tab.wc.getTitle() };
+  openWatch();
+  wakeTab(activeTab());
+  watchChanged();
+});
 ipcMain.on('tab:select', (_e, id) => selectTab(id));
 ipcMain.on('tab:close', (_e, id) => closeTab(id));
 ipcMain.on('mobile:toggle', () => toggleMobileForActive());

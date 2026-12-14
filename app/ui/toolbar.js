@@ -46,6 +46,9 @@ $('keychain').onclick = () => send('keychain:fill');
 $('mdown').onclick = () => send('mdown:send');
 $('downloads').onclick = () => send('downloads:menu');
 $('watch').onclick = () => send('watch:open');
+$('watchAdd').innerHTML = `${icon('plus')}<span>${esc(t('watch.addPage'))}</span>`;
+$('watchAdd').title = t('watch.addPageTip');
+$('watchAdd').onclick = () => send('watch:addPage');
 $('watch').title = t('watch.tooltip');
 
 const address = $('address');
@@ -145,6 +148,7 @@ function render() {
   const dl = $('downloads');
   dl.classList.toggle('is-active', state.downloads.active > 0);
   dl.innerHTML = `${icon('download')}<span>${esc(t('downloads.button'))}</span>${state.downloads.count ? `<span class="count">${state.downloads.active || state.downloads.count}</span>` : ''}`;
+  $('watchAdd').disabled = !tab || !/^https?:/.test(tab.url);
   const wn = state.watch ? state.watch.unread : 0;
   $('watch').innerHTML = `${icon('eye')}<span>${esc(t('watch.button'))}</span>${wn ? `<span class="count">${wn}</span>` : ''}`;
   $('watch').classList.toggle('is-current', !!(tab && tab.internal === 'watch'));

@@ -172,15 +172,17 @@ const reportTitle = (r) => r.title || t('rep.title', { date: fmtDate(r.createdAt
 const FAM = { skyrim: 'f-sky', toolkit: 'f-kit', clients: 'f-cli', other: 'f-oth' };
 const pill = (x) => `<span class="fam ${FAM[x.family] || 'f-oth'}">${esc(x.label || t('rep.fam.' + x.family))}</span>`;
 
+const requestHtml = () => (reps.requestedAt
+  ? `<p class="req">${icon('check')}<span>${esc(t('rep.requested'))}</span></p>`
+  : `<button class="sc-btn sc-btn--secondary" type="button" data-act="requestReport">${icon('report')}<span>${esc(t('rep.request'))}</span></button>`);
+
 function renderReport() {
   const list = reps.reports;
   let r = selected === 'reports' ? list[0] : list.find((x) => `report:${x.id}` === selected);
   if (!r && selected !== 'reports') { selected = 'reports'; r = list[0]; }
   if (!r) {
     shownReport = null;
-    const req = reps.requestedAt
-      ? `<p class="req">${icon('check')}<span>${esc(t('rep.requested'))}</span></p>`
-      : `<button class="sc-btn sc-btn--secondary" type="button" data-act="requestReport">${icon('report')}<span>${esc(t('rep.request'))}</span></button>`;
+    const req = requestHtml();
     $('list').innerHTML = `<div class="rp"><div class="empty"><h2>${esc(t('rep.emptyTitle'))}</h2><p>${esc(t('rep.emptyText'))}</p>${req}</div></div>`;
     return;
   }
@@ -191,7 +193,7 @@ function renderReport() {
   }
   const meta = r.agent ? t('rep.meta', { date: fmtLong(r.createdAt), agent: r.agent, count: r.itemsRead }) : t('rep.metaNoAgent', { date: fmtLong(r.createdAt), count: r.itemsRead });
   const upd = r.updatedAt ? ` · ${t('rep.updated', { time: fmtTime(r.updatedAt) })}` : '';
-  let html = `<header class="hero"><p class="when">${esc(meta + upd)}</p><h1>${esc(reportTitle(r))}</h1><p>${esc(r.summary)}</p></header>`;
+  let html = `<header class="hero"><p class="when">${esc(meta + upd)}</p><h1>${esc(reportTitle(r))}</h1><p>${esc(r.summary)}</p><div class="again">${requestHtml()}</div></header>`;
   if (r.decisions.length) {
     html += `<div class="sh"><h2>${esc(t('rep.decide'))}</h2><span>${r.decisions.length}</span></div><div class="tlist">`;
     html += r.decisions.map((d) => topicHtml(d, 'd')).join('') + '</div>';
@@ -239,6 +241,18 @@ async function refresh() {
   if (firstLoad && reps.waiting) selected = 'reports'; // un rapport attend des réponses : on l'ouvre d'emblée
   firstLoad = false;
   render();
+  const page = await invoke('watch:pending');
+  if (page) addPage(page);
+}
+
+// Page venue du bouton « Surveiller » : déjà suivie, on la modifie ; sinon formulaire prérempli.
+function addPage({ url, name }) {
+  const known = snap.sources.find((s) => s.url.replace(/\/$/, '') === url.replace(/\/$/, ''));
+  if (known) { selected = known.id; render(); openDialog(known); return; }
+  openDialog();
+  $('fUrl').value = url;
+  $('fName').value = name;
+  setTimeout(() => $('fName').focus(), 0);
 }
 
 $('sources').onclick = (e) => {
